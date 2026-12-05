@@ -1,0 +1,1053 @@
+/* console.css: The staff pages (/console): the header, the queue, one order, and the inventory.
+   Shared parts (colors, buttons, badges, cards, dialogs, the case drawing) come from styles.css.
+   Staff use these pages all day, so they stay calm: quick presses and a short fade when a filter changes, nothing more. */
+
+/* ---------- Header ---------- */
+
+.console-header {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+}
+
+.console-nav {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.console-nav a {
+    position: relative;
+    padding: var(--space-2) var(--space-3);
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+}
+
+/* The page you are on: ink text with a brand line under it */
+.console-nav a[aria-current="page"] {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.console-nav a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: var(--space-3);
+    bottom: 0;
+    left: var(--space-3);
+    height: 3px;
+    background: var(--brand);
+    border-radius: var(--radius-pill);
+}
+
+.console-user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+}
+
+.console-user__name {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.console-user button {
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    font-size: var(--text-sm);
+}
+
+/* Phones: the logo and Sign Out on the first row, the two tabs sharing the second, the email hidden (the role badge stays) */
+@media (max-width: 47.99rem) {
+    .console-nav {
+        order: 3;
+        width: 100%;
+    }
+
+    .console-nav a {
+        flex: 1 1 0;
+        text-align: center;
+    }
+
+    /* Tighter spacing, so the logo, the role badge, and Sign Out fit on one row at 375px */
+    .console-header {
+        column-gap: var(--space-3);
+    }
+
+    .console-user {
+        gap: var(--space-2);
+    }
+
+    .console-user button {
+        padding: 0 var(--space-3);
+    }
+}
+
+/* Phones and tablets: the email is hidden so the header fits; the role badge stays */
+@media (max-width: 63.99rem) {
+    .console-user__name {
+        display: none;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .console-nav a:hover {
+        color: var(--brand);
+    }
+}
+
+/* ---------- Page frame ---------- */
+
+main.console-main {
+    max-width: 76rem;
+    padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+@media (min-width: 48rem) {
+    main.console-main {
+        padding: var(--space-8) var(--space-8) var(--space-16);
+    }
+}
+
+.console-main h1 {
+    margin: 0;
+    font-size: var(--text-2xl);
+}
+
+.console-main h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+}
+
+/* The page heading with its update time on the left, and the tools on the right */
+.console-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.console-head .note {
+    margin: var(--space-1) 0 0;
+}
+
+.console-head__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+}
+
+.console-head__tools button {
+    min-height: 44px;
+}
+
+/* A label sitting above a compact menu */
+.console-select {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.console-select select {
+    min-height: 44px;
+    margin-top: var(--space-1);
+    padding-block: 0.5rem;
+}
+
+/* Phones: a menu and its button share one row under the heading (a lone button stays beside it) */
+@media (max-width: 35.99rem) {
+    .console-head__tools:has(.console-select) {
+        width: 100%;
+    }
+
+    .console-select {
+        flex: 1 1 auto;
+    }
+}
+
+/* ---------- Count tiles (they also filter) ---------- */
+
+.queue-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+@media (min-width: 36rem) {
+    .queue-tiles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64rem) {
+    .queue-tiles {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+}
+
+/* The three inventory tiles share one row at every width, so none sits alone */
+.queue-tiles.inventory-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.count-tile {
+    --tile-ink: var(--brand-deep);
+    --tile-bg: var(--ice);
+    display: grid;
+    justify-content: stretch;
+    justify-items: start;
+    align-content: start;
+    gap: 0;
+    min-height: 0;
+    padding: var(--space-3) var(--space-4);
+    font: inherit;
+    color: var(--tile-ink);
+    text-align: left;
+    background: var(--tile-bg);
+    border: 0;
+    border-radius: var(--radius-md);
+    box-shadow: none;
+}
+
+.count-tile__number {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.count-tile__label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* The chosen tile gets a brand ring */
+.count-tile[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--tile-ink);
+}
+
+/* A tile with nothing in it steps back, but can still be chosen */
+.count-tile.is-zero .count-tile__number {
+    opacity: 0.45;
+}
+
+.count-tile.tone-ink { --tile-ink: var(--ink); --tile-bg: #EEF3F8; }
+.count-tile.tone-success { --tile-ink: #1A6B47; --tile-bg: var(--success-bg); }
+.count-tile.tone-danger { --tile-ink: var(--danger); --tile-bg: var(--danger-bg); }
+.count-tile.tone-warning { --tile-ink: #8A5A12; --tile-bg: var(--warning-bg); }
+.count-tile.tone-lilac { --tile-ink: #5B47B8; --tile-bg: #F2EFFD; }
+
+@media (hover: hover) and (pointer: fine) {
+    .count-tile:hover:not(:disabled) {
+        background: var(--tile-bg);
+        box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tile-ink) 35%, transparent);
+    }
+
+    .count-tile[aria-pressed="true"]:hover {
+        box-shadow: inset 0 0 0 2px var(--tile-ink);
+    }
+}
+
+/* Status badges by family: blue for work to do, green for done or ready, red for problems, lilac for delivery, grey for closed */
+.badge.lilac {
+    color: #5B47B8;
+    background: #F2EFFD;
+}
+
+/* ---------- Tables ---------- */
+
+.table-card {
+    overflow-x: auto;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: var(--space-3);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* The first and last cells line up with the card's edges */
+.data-table th:first-child,
+.data-table td:first-child {
+    padding-left: var(--space-4);
+}
+
+.data-table th:last-child,
+.data-table td:last-child {
+    padding-right: var(--space-4);
+}
+
+.data-table thead th {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--muted);
+    background: #F6F9FC;
+}
+
+.data-table tbody tr + tr td {
+    border-top: 1px solid #EDF2F7;
+}
+
+.cell-sub {
+    display: block;
+    white-space: normal;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.cell-strong {
+    font-weight: 600;
+}
+
+/* The whole queue row opens the order: the order link stretches over the row */
+.queue-table tbody tr {
+    position: relative;
+}
+
+.queue-table .row-link {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.queue-table .row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.queue-table .row-link:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.queue-table tbody tr:has(.row-link:focus-visible) {
+    box-shadow: inset 0 0 0 3px var(--brand);
+}
+
+/* Older than 2 hours and still waiting for printing */
+.is-late {
+    font-weight: 600;
+    color: #8A5A12;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .queue-table tbody tr:hover,
+    .inventory-table tbody tr:not(.group-row):hover {
+        background: #F6FAFE;
+    }
+}
+
+/* A new list fades in, so a filter change reads as one change */
+.is-fresh {
+    animation: console-fade 180ms var(--ease-out);
+}
+
+@keyframes console-fade {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-fresh {
+        animation: none;
+    }
+}
+
+/* Phones and tablets: each row becomes a small card, so nothing scrolls sideways */
+@media (max-width: 63.99rem) {
+    .table-card {
+        overflow: visible;
+        background: none;
+        box-shadow: none;
+    }
+
+    .data-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .data-table,
+    .data-table tbody {
+        display: grid;
+        gap: var(--space-3);
+    }
+
+    .data-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-1) var(--space-3);
+        padding: var(--space-4);
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+    }
+
+    .data-table th,
+    .data-table td,
+    .data-table th:first-child,
+    .data-table td:first-child,
+    .data-table th:last-child,
+    .data-table td:last-child {
+        padding: 0;
+        white-space: normal;
+    }
+
+    .data-table tbody tr + tr td {
+        border-top: 0;
+    }
+
+    /* Queue card: order and status, then the case and the time, then the customer and how they get it */
+    .queue-table tbody tr {
+        grid-template-areas:
+            "order status"
+            "case time"
+            "customer get";
+    }
+
+    .queue-table .cell-order { grid-area: order; }
+    .queue-table .cell-status { grid-area: status; justify-self: end; }
+    .queue-table .cell-case { grid-area: case; }
+    .queue-table .cell-time { grid-area: time; justify-self: end; text-align: right; }
+    .queue-table .cell-customer { grid-area: customer; color: var(--muted); }
+    .queue-table .cell-get { grid-area: get; justify-self: end; color: var(--muted); }
+}
+
+/* ---------- Empty and loading states ---------- */
+
+.console-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    padding: var(--space-12) var(--space-6);
+    text-align: center;
+    color: var(--brand);
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.console-empty p {
+    margin: 0;
+}
+
+.console-empty__title {
+    margin-top: var(--space-2) !important;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.console-loader {
+    max-width: 16rem;
+    height: 6px;
+    overflow: hidden;
+    background: var(--ice);
+    border-radius: var(--radius-pill);
+}
+
+.console-loader span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky), var(--brand));
+    border-radius: inherit;
+    animation: console-load 1.4s var(--ease-in-out) infinite;
+}
+
+@keyframes console-load {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .console-loader span {
+        width: 100%;
+        animation: none;
+    }
+}
+
+.console-callback {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+}
+
+.console-callback .note {
+    margin: 0;
+}
+
+/* ---------- One order ---------- */
+
+.console-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .console-back:hover {
+        color: var(--brand-deep);
+    }
+}
+
+/* Phones: heading, next step, the case, facts, history. Computers: the case panel on the right. */
+.staff-order {
+    display: grid;
+    gap: var(--space-6);
+}
+
+.staff-order__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.staff-order__head .note {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.next-step {
+    padding: var(--space-4) var(--space-6) var(--space-6);
+    background: var(--ice);
+    border-radius: var(--radius-lg);
+}
+
+.next-step h2 {
+    margin-bottom: var(--space-3);
+}
+
+.next-step .note {
+    margin: 0;
+}
+
+/* Phones: one full-width button per row, each label on one line */
+@media (max-width: 35.99rem) {
+    .next-step {
+        padding: var(--space-4);
+    }
+
+    .next-step .actions {
+        flex-direction: column;
+    }
+
+    .next-step .actions button {
+        width: 100%;
+        padding-inline: var(--space-4);
+        white-space: nowrap;
+    }
+}
+
+.next-step__message:empty {
+    display: none;
+}
+
+.next-step__message {
+    margin: 0 0 var(--space-3);
+    font-weight: 600;
+    color: var(--success);
+}
+
+.fact-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-4) var(--space-6);
+}
+
+.fact-list div {
+    display: grid;
+    gap: 0;
+}
+
+.fact-list dt {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.fact-list dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 36rem) {
+    .fact-list div {
+        grid-template-columns: 11rem minmax(0, 1fr);
+        gap: var(--space-4);
+    }
+
+    .fact-list dt {
+        font-size: var(--text-base);
+    }
+}
+
+/* Status history: a line down the left with a dot for each change, newest last */
+.timeline {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0 0 0 var(--space-6);
+    list-style: none;
+    border-left: 2px solid var(--sky);
+}
+
+.timeline li {
+    position: relative;
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: calc(var(--space-6) * -1 - 6px);
+    width: 10px;
+    height: 10px;
+    background: var(--white);
+    border: 2px solid var(--brand);
+    border-radius: 50%;
+}
+
+.timeline li:last-child::before {
+    background: var(--brand);
+}
+
+.timeline p {
+    margin: 0;
+}
+
+.timeline__title {
+    font-weight: 600;
+}
+
+.timeline__meta {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.timeline__note {
+    margin-top: var(--space-1) !important;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    background: #F6F9FC;
+    border-radius: var(--radius-sm);
+}
+
+/* The case panel: the design on the phone's own drawing */
+.staff-case {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4);
+    text-align: center;
+    background: var(--ice);
+    border-radius: var(--radius-lg);
+}
+
+.staff-case__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-self: stretch;
+    height: 18rem;
+    container-type: size;
+}
+
+.staff-case__stage::before {
+    content: "";
+    position: absolute;
+    inset: -4% 0;
+    background: radial-gradient(closest-side, rgb(140 203 234 / 0.55), rgb(234 246 252 / 0.6) 55%, rgb(234 246 252 / 0));
+    pointer-events: none;
+}
+
+.staff-case__case {
+    --case-w: min(82cqw, calc(100cqh * var(--ratio, 9 / 19)));
+}
+
+/* A drawn case shows its drawing instead of the plain camera bump */
+.staff-case__case[data-model] .case-mockup__camera {
+    display: none;
+}
+
+.staff-case__case:not([data-model]) .case-mockup__frame {
+    display: none;
+}
+
+.staff-case__info {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+}
+
+.staff-case .note {
+    margin: 0;
+}
+
+/* Computers: the case panel runs from the order number to the bottom of the Customer And Order card,
+   and the history runs full width underneath. The panel stretches to those rows; the case fills what the details leave. */
+@media (min-width: 48rem) {
+    .staff-order {
+        grid-template-columns: minmax(0, 1fr) 19rem;
+        grid-template-areas:
+            "head case"
+            "next case"
+            "facts case"
+            "history history";
+        align-items: start;
+        column-gap: var(--space-8);
+    }
+
+    .staff-order__head { grid-area: head; }
+    .next-step { grid-area: next; }
+    .staff-history { grid-area: history; }
+
+    /* If the panel ever needs more room than the details, the facts card grows with it, so both still end together */
+    .staff-facts {
+        grid-area: facts;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .staff-facts .fact-list {
+        flex: 1;
+        align-content: start;
+    }
+
+    .staff-case {
+        grid-area: case;
+        align-self: stretch;
+        grid-template-rows: minmax(0, 1fr) auto;
+        padding: var(--space-8) var(--space-6) var(--space-6);
+    }
+
+    /* The stage's size comes from the panel, not from the case, so the case never pushes the rows taller */
+    .staff-case__stage {
+        height: auto;
+        min-height: 16rem;
+        align-self: stretch;
+    }
+}
+
+@media (min-width: 64rem) {
+    .staff-order {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        column-gap: var(--space-12);
+    }
+}
+
+/* ---------- Inventory ---------- */
+
+.inventory-filters {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+@media (min-width: 80rem) {
+    .inventory-filters {
+        grid-template-columns: 20rem minmax(0, 1fr);
+        align-items: center;
+        gap: var(--space-6);
+    }
+}
+
+.console-search {
+    position: relative;
+    margin: 0;
+    color: var(--muted);
+}
+
+.console-search svg {
+    position: absolute;
+    top: 50%;
+    left: 0.9rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.console-search input {
+    margin: 0;
+    padding-left: 2.6rem;
+}
+
+/* Brand chips: one row that scrolls sideways on phones, so no chip ends up alone on a second row */
+.brand-chips {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding: 2px;
+    scrollbar-width: none;
+}
+
+.brand-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.brand-chip {
+    flex: none;
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-button);
+    box-shadow: none;
+}
+
+.brand-chip[aria-pressed="true"] {
+    color: var(--white);
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .brand-chip:hover:not([aria-pressed="true"]) {
+        color: var(--brand);
+        background: var(--white);
+        border-color: var(--brand);
+    }
+}
+
+#employee-note {
+    margin: 0 0 var(--space-4);
+}
+
+/* A row for each brand inside the table */
+.inventory-table .group-row th {
+    padding-top: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--white);
+}
+
+.inventory-table .group-row th span {
+    margin-left: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.inventory-table tbody tr.group-row + tr td {
+    border-top: 0;
+}
+
+/* In slot: a short meter that fills up to the slot's capacity, with the count beside it */
+.slot-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.slot-meter__bar {
+    display: block;
+    width: 4.5rem;
+    height: 6px;
+    overflow: hidden;
+    background: #E6EEF5;
+    border-radius: var(--radius-pill);
+}
+
+.slot-meter__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--brand);
+    border-radius: inherit;
+    transform-origin: left;
+}
+
+.slot-meter.is-empty .slot-meter__fill {
+    background: none;
+}
+
+.slot-meter__text {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.inventory-table thead th + th {
+    width: 39%;
+}
+
+/* A slot: the meter, what is left, and Adjust on one line, with the details under them */
+.inventory-table td.slot-cell {
+    white-space: normal;
+}
+
+.slot__type {
+    display: none;
+}
+
+.slot__main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    white-space: nowrap;
+}
+
+.slot__adjust {
+    min-height: 36px;
+    margin-left: auto;
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.slot__details {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.slot__details span {
+    white-space: nowrap;
+}
+
+.slot-none {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: #66788B;
+}
+
+/* With Sold Out or Low Stock chosen, the phone's other slot steps back */
+.slot-cell.is-muted > * {
+    opacity: 0.4;
+}
+
+.inventory-legend {
+    margin-top: var(--space-4);
+}
+
+.field-hint {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--muted);
+}
+
+/* Phones and tablets: each phone is a card with its name on top and its two slots stacked inside */
+@media (max-width: 63.99rem) {
+    .inventory-table tbody tr {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .inventory-table .group-row {
+        display: block;
+        padding: var(--space-3) 0 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .inventory-table .group-row th {
+        padding: 0;
+        background: none;
+    }
+
+    .inventory-table .cell-phone {
+        font-size: var(--text-lg);
+    }
+
+    /* Each slot: its case type and Adjust on top, the meter and what is left, then the details */
+    .inventory-table tbody td.slot-cell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "type adjust"
+            "meter left"
+            "details details";
+        align-items: center;
+        gap: var(--space-2) var(--space-3);
+        margin-top: var(--space-3);
+        padding-top: var(--space-3);
+        border-top: 1px solid #EDF2F7;
+    }
+
+    .slot__main {
+        display: contents;
+    }
+
+    .slot__type {
+        display: block;
+        grid-area: type;
+        margin: 0;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .slot-cell .slot-meter { grid-area: meter; }
+    .slot-cell .slot__left { grid-area: left; justify-self: end; }
+    .slot-cell .slot__adjust { grid-area: adjust; justify-self: end; margin-left: 0; }
+    .slot-cell .slot__details { grid-area: details; margin: 0; }
+    .slot-cell .slot-none { grid-column: 1 / -1; }
+}
+
+/* ---------- Dialogs ---------- */
+
+.console-page dialog h3 {
+    margin-bottom: var(--space-2);
+}
+
+.console-page dialog .note {
+    font-weight: 400;
+}
+
+/* ---------- Very narrow screens (under 360px, or 400% zoom on a laptop) ---------- */
+
+@media (max-width: 22.49rem) {
+    /* The logo picture stays; its name is still read out, so the badge and Sign Out fit beside it on one row */
+    .console-header .brand-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    /* A long label wraps into two even lines instead of pushing the page sideways */
+    .next-step .actions button {
+        white-space: normal;
+        text-wrap: balance;
+    }
+}
+
+/* A phrase that stays on one line */
+.nowrap {
+    white-space: nowrap;
+}

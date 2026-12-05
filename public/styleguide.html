@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- A preview page for the team; search engines should not list it -->
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#DDF0FA">
+    <title>Style Guide - Phone Case Lab</title>
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/motion.js"></script>
+    <style>
+        /* Layout for this preview page only */
+        .sg {
+            max-width: 64rem;
+        }
+
+        .sg section + section {
+            margin-top: var(--space-16);
+        }
+
+
+        .sg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+            gap: var(--space-4);
+        }
+
+        .sg-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        /* Light header preview (used on the customer pages from 12b) */
+        .sg-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            background: rgb(255 255 255 / 0.85);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sg-header img {
+            height: 2.25rem;
+            width: auto;
+        }
+
+        .sg-header strong {
+            font-family: var(--font-display);
+            font-size: var(--text-lg);
+            line-height: 1.1;
+        }
+
+        .sg-header span {
+            display: block;
+            font-size: var(--text-sm);
+            color: var(--muted);
+        }
+
+        .sg-logos {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        /* Color swatches */
+        .swatch {
+            overflow: hidden;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+        }
+
+        .swatch div {
+            height: 4.5rem;
+        }
+
+        .swatch p {
+            margin: 0;
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-sm);
+            line-height: 1.35;
+        }
+
+        .swatch code {
+            color: var(--muted);
+        }
+
+        /* Type samples */
+        .sg-hero-text {
+            font-size: var(--text-hero);
+        }
+
+        /* Hero preview: copy on the left, floating cases on the right */
+        .sg-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-8);
+            align-items: center;
+            min-height: 34rem;
+        }
+
+        .sg-hero__copy {
+            position: relative;
+            z-index: 1;
+        }
+
+        .sg-hero__copy h2 {
+            font-size: var(--text-hero);
+            margin-bottom: var(--space-4);
+        }
+
+        .sg-hero__lead {
+            max-width: 28rem;
+            font-size: var(--text-lg);
+            color: var(--muted);
+        }
+
+        .sg-hero__cases {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 22rem;
+        }
+
+        /* Phones: smaller cases so all three fit the screen */
+        .sg-hero__cases .case-mockup {
+            --case-w: 6.75rem;
+        }
+
+        .sg-hero__cases .case-mockup:nth-child(1) {
+            margin-right: -1.5rem;
+            margin-top: 3rem;
+        }
+
+        .sg-hero__cases .case-mockup:nth-child(2) {
+            --case-w: 8rem;
+            z-index: 1;
+        }
+
+        .sg-hero__cases .case-mockup:nth-child(3) {
+            margin-left: -1.5rem;
+            margin-top: 4rem;
+        }
+
+        @media (min-width: 48rem) {
+            .sg-hero {
+                grid-template-columns: 1.1fr 1fr;
+                padding: var(--space-12);
+            }
+
+            .sg-hero__cases .case-mockup {
+                --case-w: 10rem;
+            }
+
+            .sg-hero__cases .case-mockup:nth-child(2) {
+                --case-w: 12rem;
+            }
+        }
+
+        /* Reveal demo cards */
+        .sg-reveal-grid {
+            display: grid;
+            gap: var(--space-4);
+        }
+
+        @media (min-width: 40rem) {
+            .sg-reveal-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .sg-reveal-grid .card h3 {
+            margin-bottom: var(--space-2);
+        }
+
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <a href="/" class="brand">Phone Case Lab</a>
+    </header>
+
+    <main class="sg">
+        <h1>Phone Case Lab Style Guide</h1>
+        <p class="note">The shared look for every page: blue to white, clean and premium, with playful touches. This page is for the team and is not linked from the site.</p>
+
+        <!-- 1. Logo -->
+        <section aria-labelledby="sg-logo">
+            <h2 id="sg-logo">Logo</h2>
+            <div class="sg-logos">
+                <img src="/images/logo.svg" alt="Phone Case Lab logo" width="160" height="160">
+                <div class="sg-header" style="flex: 1; min-width: 16rem;">
+                    <img src="/images/logo.svg" alt="" width="36" height="36">
+                    <div>
+                        <strong>Phone Case Lab</strong>
+                        <span>Your Case, Your Style</span>
+                    </div>
+                </div>
+            </div>
+            <p class="note">Left: the logo, a phone outline that turns from plain ink to color. Right: the header on every page. The browser tab icon is the same outline, thicker and without the camera.</p>
+        </section>
+
+        <!-- 2. Colors -->
+        <section aria-labelledby="sg-colors">
+            <h2 id="sg-colors">Colors</h2>
+            <h3>Brand: Blue To White</h3>
+            <div class="sg-grid">
+                <div class="swatch"><div style="background: var(--ink)"></div><p>Ink<br><code>#0F2A44</code></p></div>
+                <div class="swatch"><div style="background: var(--brand)"></div><p>Brand<br><code>#3B63C9</code></p></div>
+                <div class="swatch"><div style="background: var(--brand-deep)"></div><p>Brand deep<br><code>#2A4AA0</code></p></div>
+                <div class="swatch"><div style="background: var(--sky)"></div><p>Sky<br><code>#8CCBEA</code></p></div>
+                <div class="swatch"><div style="background: var(--ice)"></div><p>Ice<br><code>#EAF6FC</code></p></div>
+                <div class="swatch"><div style="background: var(--grad-panel)"></div><p>Panel glow<br><code>sky → white</code></p></div>
+            </div>
+            <h3 style="margin-top: var(--space-6);">Playful Accents (Decoration Only)</h3>
+            <div class="sg-grid">
+                <div class="swatch"><div style="background: var(--coral)"></div><p>Coral<br><code>#F08A6E</code></p></div>
+                <div class="swatch"><div style="background: var(--lilac)"></div><p>Lilac<br><code>#B9A7F0</code></p></div>
+                <div class="swatch"><div style="background: var(--mint)"></div><p>Mint<br><code>#9ED9C3</code></p></div>
+                <div class="swatch"><div style="background: var(--butter)"></div><p>Butter<br><code>#F6D98B</code></p></div>
+            </div>
+            <h3 style="margin-top: var(--space-6);">Feedback</h3>
+            <div class="sg-grid">
+                <div class="swatch"><div style="background: var(--success)"></div><p>Success<br><code>#1A7A50</code></p></div>
+                <div class="swatch"><div style="background: var(--warning)"></div><p>Warning<br><code>#B7791F</code></p></div>
+                <div class="swatch"><div style="background: var(--danger)"></div><p>Danger<br><code>#B91C1C</code></p></div>
+            </div>
+        </section>
+
+        <!-- 3. Type -->
+        <section aria-labelledby="sg-type">
+            <h2 id="sg-type">Type</h2>
+            <p class="note">Headings: Outfit. Text: DM Sans.</p>
+            <p class="sg-hero-text" style="font-family: var(--font-display); font-weight: 700; line-height: 1.05; letter-spacing: -0.015em; margin-bottom: var(--space-4);">Your Case, Your Style</p>
+            <h1 style="margin-bottom: var(--space-2);">Heading 1: Choose Your Phone</h1>
+            <h2 style="margin-bottom: var(--space-2);">Heading 2: How It Works</h2>
+            <h3>Heading 3: Pick Up Or Delivery</h3>
+            <p style="font-size: var(--text-lg); color: var(--muted);">Lead text: Upload a photo, crop it to fit, and pick up your printed case in minutes.</p>
+            <p>Body text: Your case is held for 15 minutes while you design and pay. Tara, design na! We print it right at the machine, so it's ready when you get there.</p>
+            <p class="note">Small note: No account needed.</p>
+        </section>
+
+        <!-- 4. Buttons -->
+        <section aria-labelledby="sg-buttons">
+            <h2 id="sg-buttons">Buttons</h2>
+            <p class="note">Try pressing them. Hover changes only show with a mouse.</p>
+            <div class="sg-row">
+                <button type="button">Design Your Case</button>
+                <button type="button" class="secondary">Back</button>
+                <button type="button" class="ghost">Tara, Design Na!</button>
+                <button type="button" class="danger">Print Failed</button>
+            </div>
+            <div class="sg-row">
+                <button type="button" class="is-loading" disabled>Saving Your Design</button>
+                <button type="button" disabled>Disabled</button>
+                <a class="button" href="#sg-buttons">A Link Styled As A Button</a>
+            </div>
+        </section>
+
+        <!-- 5. Form fields -->
+        <section aria-labelledby="sg-fields">
+            <h2 id="sg-fields">Form Fields</h2>
+            <div style="max-width: 28rem;">
+                <label>Full Name
+                    <input type="text" placeholder="Juan Dela Cruz" autocomplete="off">
+                </label>
+                <label>Mobile Number
+                    <input type="tel" placeholder="09XX XXX XXXX" inputmode="tel" autocomplete="off">
+                </label>
+                <label>Email (With An Error)
+                    <input type="email" value="juan@" aria-invalid="true" aria-describedby="sg-email-error" autocomplete="off">
+                </label>
+                <p id="sg-email-error" class="too-small" style="margin-top: calc(var(--space-2) * -1);">Please enter a full email address, like juan@example.com.</p>
+            </div>
+        </section>
+
+        <!-- 6. Choice cards -->
+        <section aria-labelledby="sg-choices">
+            <h2 id="sg-choices">Choice Cards</h2>
+            <div style="max-width: 28rem;">
+                <fieldset>
+                    <legend>How do you want to get your case?</legend>
+                    <label class="choice"><input type="radio" name="sg-fulfillment" checked> Pick Up At The Machine</label>
+                    <label class="choice"><input type="radio" name="sg-fulfillment"> Deliver To My Address</label>
+                </fieldset>
+                <fieldset>
+                    <legend>Choose Your Phone</legend>
+                    <label class="model-option"><input type="radio" name="sg-model"><span class="model-name">Apple iPhone 15</span><span class="model-detail">₱500</span></label>
+                    <label class="model-option"><input type="radio" name="sg-model"><span class="model-name">Samsung Galaxy S24</span><span class="model-detail">₱500 · <span class="badge warning">Only 1 Left</span></span></label>
+                    <label class="model-option"><input type="radio" name="sg-model" disabled><span class="model-name">Apple iPhone 15 Pro</span><span class="model-detail out-of-stock">Sold out</span></label>
+                </fieldset>
+            </div>
+        </section>
+
+        <!-- 7. Badges -->
+        <section aria-labelledby="sg-badges">
+            <h2 id="sg-badges">Badges</h2>
+            <div class="sg-row">
+                <span class="badge">Paid</span>
+                <span class="badge warning">Printing</span>
+                <span class="badge danger">Print Failed</span>
+                <span class="badge success">Ready For Pickup</span>
+                <span class="badge neutral">Order Expired</span>
+                <span class="badge warning">Only 1 Left</span>
+            </div>
+        </section>
+
+        <!-- 8. Hero preview -->
+        <section aria-labelledby="sg-hero">
+            <h2 id="sg-hero">Hero Preview</h2>
+            <p class="note">The landing page hero (12b): cases float gently on the glowing panel, with soft sparkles.</p>
+            <div class="panel sg-hero">
+                <div class="sparkles" aria-hidden="true">
+                    <span style="--x: 8%; --y: 70%; --size: 10px; --d: 7s; --delay: 0s;"></span>
+                    <span style="--x: 22%; --y: 20%; --size: 6px; --d: 6s; --delay: 1.2s; --tint: 246 217 139;"></span>
+                    <span style="--x: 48%; --y: 82%; --size: 8px; --d: 8s; --delay: 2.4s;"></span>
+                    <span style="--x: 62%; --y: 12%; --size: 12px; --d: 7.5s; --delay: 0.6s; --tint: 185 167 240;"></span>
+                    <span style="--x: 78%; --y: 58%; --size: 7px; --d: 6.5s; --delay: 3.1s;"></span>
+                    <span style="--x: 90%; --y: 28%; --size: 9px; --d: 8.5s; --delay: 1.8s; --tint: 246 217 139;"></span>
+                    <span style="--x: 35%; --y: 45%; --size: 5px; --d: 7s; --delay: 4s;"></span>
+                    <span style="--x: 70%; --y: 88%; --size: 6px; --d: 9s; --delay: 2s; --tint: 158 217 195;"></span>
+                </div>
+                <div class="sg-hero__copy">
+                    <h2>Your Case, Your Style</h2>
+                    <p class="sg-hero__lead">Personalize your phone case in 3 minutes. Upload a photo, crop it to fit, and pick it up at the machine.</p>
+                    <div class="actions">
+                        <a class="button" href="#sg-hero">Design Your Case</a>
+                        <a class="button ghost" href="#sg-hero">See How It Works</a>
+                    </div>
+                    <p class="note" style="margin-top: var(--space-4);">Ayala Malls Fairview Terraces, UG Floor</p>
+                </div>
+                <div class="sg-hero__cases" aria-hidden="true">
+                    <div class="case-mockup float" data-model="iphone-17" style="--float-dur: 7s; --tilt: -6deg;">
+                        <div class="case-mockup__art"><img src="/images/design-starry-night.jpg" alt=""></div>
+                        <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                    </div>
+                    <div class="case-mockup float" data-model="galaxy-s24" style="--float-dur: 8.5s; --float-delay: -2s; --tilt: 0deg;">
+                        <div class="case-mockup__art"><img src="/images/design-cat.jpg" alt=""></div>
+                        <img class="case-mockup__frame" src="/images/cases/galaxy-s24.svg" alt="">
+                    </div>
+                    <div class="case-mockup float" data-model="honor-200" style="--float-dur: 6.5s; --float-delay: -4s; --tilt: 6deg;">
+                        <div class="case-mockup__art"><img src="/images/design-ghibli.jpg" alt=""></div>
+                        <img class="case-mockup__frame" src="/images/cases/honor-200.svg" alt="">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Stepper and hold bar -->
+        <section aria-labelledby="sg-steps">
+            <h2 id="sg-steps">Order Steps And Hold Timer</h2>
+            <div class="card" style="max-width: 32rem;">
+                <ol class="stepper" id="sg-stepper">
+                    <li class="is-done">Details</li>
+                    <li aria-current="step">Phone</li>
+                    <li>Design</li>
+                    <li>Pay</li>
+                </ol>
+                <div class="sg-row">
+                    <button type="button" class="secondary" id="sg-step-back">Back</button>
+                    <button type="button" id="sg-step-next">Next</button>
+                </div>
+                <p style="margin-bottom: var(--space-2);">Your case is held for <strong>9:00</strong></p>
+                <div class="hold-bar"><div class="hold-bar__fill" style="transform: scaleX(0.6);"></div></div>
+                <p style="margin: var(--space-4) 0 var(--space-2);">Last 5 minutes: <strong>3:12</strong></p>
+                <div class="hold-bar is-warning"><div class="hold-bar__fill" style="transform: scaleX(0.21);"></div></div>
+            </div>
+        </section>
+
+        <!-- 10. Dialog -->
+        <section aria-labelledby="sg-dialog">
+            <h2 id="sg-dialog">Dialog</h2>
+            <button type="button" id="sg-open-dialog">Open A Dialog</button>
+            <dialog id="sg-dialog-box">
+                <h3>Use this design?</h3>
+                <p>We'll print exactly what you see in the preview.</p>
+                <div class="actions">
+                    <button type="button" class="secondary" id="sg-close-dialog">Keep Editing</button>
+                    <button type="button" id="sg-confirm-dialog">Yes, Use It</button>
+                </div>
+            </dialog>
+        </section>
+
+        <!-- 11. Reveal on scroll -->
+        <section aria-labelledby="sg-reveal">
+            <h2 id="sg-reveal">Reveal On Scroll</h2>
+            <p class="note">These cards fade up once as they come into view, in a short, uneven wave.</p>
+            <div class="sg-reveal-grid">
+                <div class="card reveal" style="--delay: 0ms;">
+                    <h3>Pick Your Phone</h3>
+                    <p class="note">Choose your model and case.</p>
+                </div>
+                <div class="card reveal" style="--delay: 90ms;">
+                    <h3>Add Your Design</h3>
+                    <p class="note">Upload a photo and crop it to fit.</p>
+                </div>
+                <div class="card reveal" style="--delay: 150ms;">
+                    <h3>Pick It Up</h3>
+                    <p class="note">Printed in minutes at the machine.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        // Stepper demo: Next and Back move the current step
+        const steps = [...document.querySelectorAll('#sg-stepper li')];
+        let current = 1;
+
+        function showStep() {
+            steps.forEach((step, index) => {
+                step.classList.toggle('is-done', index < current);
+                if (index === current) {
+                    step.setAttribute('aria-current', 'step');
+                } else {
+                    step.removeAttribute('aria-current');
+                }
+            });
+        }
+
+        document.querySelector('#sg-step-next').addEventListener('click', () => {
+            current = Math.min(current + 1, steps.length - 1);
+            showStep();
+        });
+
+        document.querySelector('#sg-step-back').addEventListener('click', () => {
+            current = Math.max(current - 1, 0);
+            showStep();
+        });
+
+        // Dialog demo
+        const dialog = document.querySelector('#sg-dialog-box');
+        document.querySelector('#sg-open-dialog').addEventListener('click', () => dialog.showModal());
+        document.querySelector('#sg-close-dialog').addEventListener('click', () => dialog.close());
+        document.querySelector('#sg-confirm-dialog').addEventListener('click', () => dialog.close());
+    </script>
+</body>
+
+</html>

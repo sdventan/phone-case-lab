@@ -1,0 +1,59 @@
+# samconfig.example.toml: Copy to samconfig.toml (which git ignores) and fill in the blanks.
+# Nothing secret goes here: the database password and PayCools keys live in SSM Parameter Store
+# under /phone-case-lab/<stage>/ (see the README's deployment section).
+# Each line is "Name=value" inside double quotes. A value with spaces also needs single quotes
+# around it, like "SupportPhone='0917 123 4567'", or SAM cuts it off at the first space.
+version = 0.1
+
+[staging.deploy.parameters]
+stack_name = "phone-case-lab-staging"
+region = "us-east-2"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = true
+parameter_overrides = [
+    "Stage=staging",
+    "DomainName=staging.phonecaselab.net",
+    "HostedZoneId=",            # blank if the phonecaselab.net hosted zone is in another AWS account (add the DNS record by hand)
+    "CertificateArn=",          # ACM (us-east-1) > the phonecaselab.net certificate > ARN
+    "GateSecret=",              # any long random text, for example from: openssl rand -hex 16
+    "DbHost=",                  # Neon staging branch, pooled host (contains -pooler)
+    "DbName=",
+    "DbUser=",
+    "DesignsBucket=",           # the existing designs bucket (S3_BUCKET_NAME in .env)
+    "ServicesRegion=us-east-2",
+    "CognitoUserPoolId=",       # COGNITO_USER_POOL_ID in .env
+    "CognitoClientId=",         # COGNITO_CLIENT_ID in .env
+    "CognitoDomain=",           # COGNITO_DOMAIN in .env (starts with https://)
+    "PaycoolsApiBase=",         # PAYCOOLS_API_BASE in .env (UAT until go-live)
+    "SesFromEmail='Phone Case Lab <orders@phonecaselab.net>'",
+    "SupportEmail=",
+    "SupportPhone="             # with spaces, wrap it in single quotes: "SupportPhone='0917 123 4567'"
+]
+
+[live.deploy.parameters]
+stack_name = "phone-case-lab-live"
+region = "us-east-2"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = true
+parameter_overrides = [
+    "Stage=live",
+    "DomainName=phonecaselab.net",
+    "AlternateDomainName=www.phonecaselab.net",
+    "HostedZoneId=",
+    "CertificateArn=",
+    "GateSecret=",              # blank: the live site is open to everyone
+    "DbHost=",                  # Neon default (live) branch, pooled host
+    "DbName=",
+    "DbUser=",
+    "DesignsBucket=",
+    "ServicesRegion=us-east-2",
+    "CognitoUserPoolId=",
+    "CognitoClientId=",
+    "CognitoDomain=",
+    "PaycoolsApiBase=",         # PayCools' production address at go-live
+    "SesFromEmail='Phone Case Lab <orders@phonecaselab.net>'",
+    "SupportEmail=",
+    "SupportPhone="             # with spaces, wrap it in single quotes: "SupportPhone='0917 123 4567'"
+]

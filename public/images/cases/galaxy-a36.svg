@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 625">
+  <!-- Clear case overlay for the Galaxy A36: the design shows through the back. Drawn by scripts/build-case-drawings.js; no brand logo -->
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#E6F2FA" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1F4F8"/>
+      <stop offset="1" stop-color="#8C97A6"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F9FB"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#2B3A52"/>
+      <stop offset="0.55" stop-color="#0B0F17"/>
+      <stop offset="1" stop-color="#05070B"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shine across the clear back -->
+  <rect x="8" y="8" width="284" height="609" rx="36.3" fill="url(#shine)"/>
+
+  <!-- Clear rim with a fine outline inside and out -->
+  <rect x="4" y="4" width="292" height="617" rx="40.3" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <rect x="0.75" y="0.75" width="298.5" height="623.5" rx="43.6" fill="none" stroke="#0F2A44" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="8.5" y="8.5" width="283" height="608" rx="35.8" fill="none" stroke="#0F2A44" stroke-opacity="0.12"/>
+
+  <!-- Button covers on the rim -->
+  <rect x="0.5" y="125" width="3.5" height="75" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="0.5" y="225" width="3.5" height="43.8" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+
+  <!-- Camera: the case's raised lip, then the island and lenses -->
+  <rect x="14.2" y="14.2" width="69.5" height="175" rx="34.7" fill="#FFFFFF" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="19.2" y="19.2" width="59.5" height="165" rx="29.7" fill="url(#island)" stroke="#0F2A44" stroke-opacity="0.15" stroke-width="1"/>
+  <circle cx="48.9" cy="48.9" r="20.3" fill="url(#ring)"/>
+  <circle cx="48.9" cy="48.9" r="16.3" fill="#1A2230"/>
+  <circle cx="48.9" cy="48.9" r="13.2" fill="url(#glass)"/>
+  <circle cx="43.8" cy="43.8" r="3" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="48.9" cy="101.7" r="20.3" fill="url(#ring)"/>
+  <circle cx="48.9" cy="101.7" r="16.3" fill="#1A2230"/>
+  <circle cx="48.9" cy="101.7" r="13.2" fill="url(#glass)"/>
+  <circle cx="43.8" cy="96.6" r="3" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="48.9" cy="154.4" r="20.3" fill="url(#ring)"/>
+  <circle cx="48.9" cy="154.4" r="16.3" fill="#1A2230"/>
+  <circle cx="48.9" cy="154.4" r="13.2" fill="url(#glass)"/>
+  <circle cx="43.8" cy="149.3" r="3" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="92.1" cy="40.3" r="8.9" fill="#FFFFFF" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="92.1" cy="40.3" r="4.1" fill="#EDE3C2"/>
+</svg>

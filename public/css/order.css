@@ -1,0 +1,1098 @@
+/* order.css: The order page only: the stepper, the "Your Case" panel, the four steps, and the case previews.
+   Shared parts (colors, buttons, cards, case drawings, motion) come from styles.css.
+   Motion stays quick and quiet here, because customers fill these forms in once and want to get through them. */
+
+/* ---------- Page frame ---------- */
+
+main.order-main {
+    max-width: 76rem;
+    padding: var(--space-6) var(--space-4) var(--space-12);
+    /* A step sliding in starts 24px to the side; this stops it from making the page scroll sideways (clip keeps sticky working) */
+    overflow-x: clip;
+}
+
+.order-layout {
+    display: grid;
+    gap: var(--space-4);
+}
+
+/* Small phones: the step names drop "Your" so each fits on one line (screen readers still hear it) */
+@media (max-width: 29.99rem) {
+    .stepper__your {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
+/* Phones: the stepper, then the Your Case bar, then the step */
+.order-stepper {
+    order: -2;
+    margin-bottom: var(--space-2);
+}
+
+.your-case {
+    order: -1;
+}
+
+.order-step h2 {
+    margin-bottom: var(--space-4);
+}
+
+/* The buttons at the end of each step */
+.step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+/* Phones: the main button stays at the bottom of the screen, in easy reach of a thumb */
+@media (max-width: 47.99rem) {
+    .step-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 4;
+        padding: var(--space-4) 0 calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+        background: linear-gradient(0deg, var(--white) 72%, rgb(255 255 255 / 0));
+    }
+
+    /* Buttons share the row equally, side by side, each label on one line */
+    .step-actions > * {
+        flex: 1 1 0;
+        padding-inline: var(--space-3);
+        white-space: nowrap;
+    }
+}
+
+/* Computers: the stepper and the step on the left, the big Your Case panel on the right, its top level with the stepper */
+@media (min-width: 48rem) {
+    main.order-main {
+        padding-block: var(--space-8);
+    }
+
+    /* The Your Case panel has one set height: the screen below the header, minus the page's top and bottom space.
+       The layout is at least that tall, so the design step can stretch to end exactly where the panel ends. */
+    .order-layout {
+        --panel-h: max(30rem, calc(100svh - var(--header-h, 4rem) - var(--space-8) * 2));
+        grid-template-columns: minmax(0, 1fr) 17rem;
+        grid-template-rows: auto minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-8);
+        min-height: var(--panel-h);
+    }
+
+    .order-stepper {
+        grid-area: 1 / 1;
+        order: 0;
+        max-width: none;
+        margin-bottom: 0;
+    }
+
+    .order-steps {
+        grid-area: 2 / 1;
+        align-self: stretch;
+    }
+
+    .your-case {
+        grid-area: 1 / 2 / 3 / 3;
+        order: 0;
+    }
+}
+
+/* Wide screens: the form keeps a comfortable width and the case gets the rest of the page */
+@media (min-width: 64rem) {
+    .order-layout {
+        grid-template-columns: 36rem minmax(0, 1fr);
+        column-gap: var(--space-12);
+    }
+}
+
+/* ---------- The case previews ---------- */
+
+/* The plain case (no drawing yet) needs a positioned design area; drawn cases already have one */
+.js-case-preview:not([data-model]) .case-mockup__art {
+    position: relative;
+}
+
+/* Drawn cases show their drawing instead of the plain camera bump */
+.js-case-preview[data-model] .case-mockup__camera {
+    display: none;
+}
+
+/* casePreview.js sets the drawing's file and shape; the plain case has no drawing */
+.js-case-preview:not([data-model]) .case-mockup__frame {
+    display: none;
+}
+
+/* The design fills the case's whole printable back; the crop has exactly this shape, so nothing is trimmed */
+.preview-design {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+/* Cropper.js sizes its live preview picture itself, so it must not be held to the box width */
+.preview-design > img {
+    max-width: none;
+}
+
+.preview-design > img.preview-design__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* The light that sweeps across while the design saves */
+.preview-print {
+    position: absolute;
+    inset: calc(var(--case-w) * var(--rim, 0.035));
+    overflow: hidden;
+    border-radius: calc(var(--case-w) * var(--r-inner, 0.13));
+    pointer-events: none;
+}
+
+.preview-print span {
+    position: absolute;
+    inset: -10% -60%;
+    background: linear-gradient(105deg, rgb(255 255 255 / 0) 35%, rgb(255 255 255 / 0.8) 50%, rgb(255 255 255 / 0) 65%);
+    transform: translateX(-110%);
+}
+
+/* ---------- Your Case: a compact bar on phones ---------- */
+
+.your-case {
+    position: sticky;
+    top: var(--header-h, 4rem);
+    z-index: 5;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0 calc(var(--space-4) * -1);
+    padding: var(--space-2) var(--space-4);
+    background: rgb(255 255 255 / 0.97);
+    box-shadow: 0 6px 16px rgb(15 42 68 / 0.06);
+}
+
+.your-case__case {
+    --case-w: 2.4rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.your-case__info p {
+    margin: 0;
+}
+
+.your-case__model {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.your-case__detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.your-case__detail span:empty {
+    display: none;
+}
+
+/* Phones: price and pickup or delivery on their own lines */
+.your-case__detail {
+    flex-direction: column;
+}
+
+.your-case__hold-text {
+    margin: 0;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+}
+
+/* Phones: the hold bar runs along the bottom of the Your Case bar */
+.your-case__hold {
+    display: contents;
+}
+
+.your-case__hold .hold-bar {
+    grid-column: 1 / -1;
+    height: 4px;
+}
+
+/* ---------- Your Case: a sticky panel on computers ---------- */
+
+@media (min-width: 48rem) {
+    /* One set size: it never grows or shrinks when the phone, the step, or the hold changes */
+    .your-case {
+        top: calc(var(--header-h, 4rem) + var(--space-8));
+        height: var(--panel-h);
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto auto;
+        justify-items: center;
+        gap: var(--space-4);
+        margin: 0;
+        padding: var(--space-8) var(--space-6) var(--space-6);
+        overflow: hidden;
+        text-align: center;
+        background: var(--ice);
+        border-radius: var(--radius-lg);
+        box-shadow: none;
+    }
+
+    /* The stage takes all the height the name and the hold timer leave. Its size is what the case measures against. */
+    .your-case__stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        justify-self: stretch;
+        align-self: stretch;
+        min-height: 0;
+        container-type: size;
+    }
+
+    /* A soft sky light behind the case, like the machine's backlit panel (a still gradient, not a blur) */
+    .your-case__stage::before {
+        content: "";
+        position: absolute;
+        inset: -4% -18%;
+        background: radial-gradient(closest-side, rgb(140 203 234 / 0.55), rgb(234 246 252 / 0.6) 55%, rgb(234 246 252 / 0));
+        pointer-events: none;
+    }
+
+    /* Every phone is the full height of the stage; only its width follows its shape (the plain case is 9:19).
+       On narrow panels the width can be the limit instead. */
+    .your-case__case {
+        --case-w: min(82cqw, calc(100cqh * var(--ratio, 9 / 19)));
+        box-shadow: var(--shadow-lg);
+    }
+
+    .your-case__model {
+        font-size: var(--text-lg);
+    }
+
+    /* Computers: one line, with a dot between the price and the choice (only when both are there) */
+    .your-case__detail {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .your-case__detail span:not(:empty) + span::before {
+        content: "· ";
+    }
+
+    .your-case__hold {
+        display: grid;
+        gap: var(--space-2);
+        width: 100%;
+    }
+
+    /* The timer's space is kept even before the hold starts, so the case never shrinks when it appears */
+    .your-case .your-case__hold[hidden] {
+        display: grid !important;
+        visibility: hidden;
+    }
+
+    .your-case__hold .hold-bar {
+        height: 6px;
+        background: var(--white);
+    }
+}
+
+/* Wide screens: more room around the case */
+@media (min-width: 64rem) {
+    .your-case {
+        padding: var(--space-8);
+    }
+
+    .your-case__model {
+        font-size: var(--text-xl);
+    }
+
+    .your-case__hold {
+        max-width: 18rem;
+    }
+}
+
+/* ---------- Form 1: details ---------- */
+
+/* The consent line above the first button; its links open the legal dialog */
+.consent-note {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.consent-note a {
+    font-weight: 600;
+    color: var(--brand);
+}
+
+/* The two links and the words between them stay on one line, so a wrap never leaves "Privacy Policy." alone */
+.consent-note__end {
+    white-space: nowrap;
+}
+
+.get-choices {
+    display: grid;
+    gap: var(--space-2);
+}
+
+/* Card-style choices hide the small radio circle; the blue border and check mark show the choice */
+.get-choice input,
+.model-card input,
+.case-choice input,
+.pay-tile input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.get-choice {
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.get-choice__icon {
+    flex: none;
+    color: var(--brand);
+}
+
+.get-choice__icon svg {
+    display: block;
+}
+
+.get-choice__text {
+    display: grid;
+    gap: 2px;
+}
+
+.get-choice__text span {
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--muted);
+}
+
+/* The address box fades in when delivery is chosen */
+.delivery-fields {
+    transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+}
+
+@starting-style {
+    .delivery-fields {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+/* ---------- Form 2: search, brands, then phone model cards ---------- */
+
+.phone-search {
+    position: relative;
+    margin-bottom: var(--space-6);
+}
+
+.phone-search svg {
+    position: absolute;
+    top: 50%;
+    left: var(--space-4);
+    color: var(--muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.phone-search input {
+    margin-top: 0;
+    padding-left: 2.75rem;
+}
+
+.brand-grid {
+    display: grid;
+    gap: var(--space-3);
+}
+
+/* A brand tile: the name, how many phones, and an arrow; the whole tile is a button */
+.brand-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-height: 0;
+    padding: var(--space-6);
+    text-align: left;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.brand-tile__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.brand-tile__count {
+    grid-column: 1;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.brand-tile svg {
+    grid-area: 1 / 2 / 3 / 3;
+    color: var(--brand);
+    transition: transform var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .brand-tile:hover:not(:disabled) {
+        background: var(--white);
+        border-color: var(--sky);
+        box-shadow: var(--shadow-md);
+    }
+
+    .brand-tile:hover svg {
+        transform: translateX(3px);
+    }
+}
+
+/* Above one brand's phones: the way back, and the brand name */
+.picker-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.picker-back {
+    min-height: 40px;
+    padding-inline: var(--space-2) var(--space-3);
+    margin-left: calc(var(--space-2) * -1);
+}
+
+.picker-head h3 {
+    margin: 0;
+}
+
+.picker-view {
+    margin-bottom: var(--space-6);
+}
+
+.hold-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+.hold-note svg {
+    flex: none;
+    margin-top: 0.1em;
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* No search matches: a soft card with an icon, the customer's own words, and a way back to the brands */
+.no-matches {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-6);
+    text-align: center;
+    background: var(--ice);
+    border-radius: var(--radius-lg);
+}
+
+.no-matches__icon {
+    margin-bottom: var(--space-1);
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.no-matches h3 {
+    margin: 0;
+}
+
+.no-matches p span {
+    display: block;
+}
+
+.no-matches p {
+    max-width: 22rem;
+    margin: 0 0 var(--space-2);
+    color: var(--muted);
+}
+
+/* One grid of phone cards, or one per series with a heading ("Galaxy S Series") for brands with many phones */
+.model-groups {
+    display: grid;
+    gap: var(--space-6);
+}
+
+.model-series h4 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.model-grid {
+    display: grid;
+    gap: var(--space-3);
+}
+
+/* Normal or Magnetic: two cards side by side, with the price and stock; one the phone lacks shows but can't be chosen */
+.case-type {
+    margin-top: var(--space-6);
+}
+
+.case-type__choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+}
+
+.case-choice {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-1);
+    margin-bottom: 0;
+}
+
+.case-choice__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+}
+
+.case-choice__detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.case-choice:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.model-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: 0;
+}
+
+.model-card .case-mockup {
+    --case-w: 2.75rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.model-card__text {
+    display: grid;
+    gap: 2px;
+}
+
+.model-card__brand {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.model-card__name {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.model-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+    font-weight: 600;
+}
+
+.model-card .badge {
+    font-size: 0.8rem;
+}
+
+/* Wider screens: upright tiles. order.js picks the column count (--cols) so no card is ever alone on the last row. */
+@media (min-width: 36rem) {
+    .brand-grid {
+        grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    }
+
+    .model-grid {
+        grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    }
+
+    .model-card {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: var(--space-3);
+        padding: var(--space-4);
+    }
+
+    .model-card::after {
+        top: var(--space-4);
+        margin-top: 0;
+    }
+
+    .model-card .case-mockup {
+        --case-w: 3.25rem;
+    }
+}
+
+/* ---------- Form 3: design ---------- */
+
+.dropzone {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-6);
+    text-align: center;
+    background: var(--white);
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    transition: border-color 200ms ease, background-color 200ms ease, transform var(--dur-ui) var(--ease-out);
+}
+
+/* A photo is being dragged over the area */
+.dropzone.is-dragging {
+    background: var(--ice);
+    border-color: var(--brand);
+    transform: scale(1.01);
+}
+
+.dropzone__icon {
+    color: var(--brand);
+}
+
+.dropzone__icon svg {
+    display: block;
+}
+
+.dropzone__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+}
+
+.dropzone .note {
+    max-width: 24rem;
+    margin: var(--space-2) 0 0;
+}
+
+.crop-layout {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.crop-hint {
+    margin-top: 0;
+}
+
+/* The editing area: the photo can move past the box's edges; anything outside the photo prints white */
+/* As tall as the screen allows while the tools, the Rotate slider and the buttons under it stay in view (they need about 31rem) */
+.crop-frame {
+    height: clamp(18rem, calc(100svh - 31rem), 32rem);
+    overflow: hidden;
+    background: var(--ice);
+    border-radius: var(--radius-lg);
+}
+
+/* The editing tools: five per row on phones (two even rows), all ten in one row on wider screens */
+.crop-tools {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.tool {
+    min-height: 44px;
+    padding: 0;
+    color: var(--ink);
+    background: var(--white);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.tool svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tool:hover:not(:disabled) {
+        color: var(--brand);
+        background: var(--ice);
+        border-color: var(--sky);
+    }
+}
+
+/* The Rotate slider: any angle from -180° to 180°, starting in the middle at 0° */
+.rotate-control {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 3.25rem;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-button);
+    box-shadow: var(--shadow-sm);
+}
+
+.rotate-control label {
+    margin: 0;
+    font-size: var(--text-sm);
+}
+
+.rotate-control output {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.rotate-control input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.rotate-control input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: var(--radius-pill);
+}
+
+.rotate-control input[type="range"]::-moz-range-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: var(--radius-pill);
+}
+
+.rotate-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    background: var(--brand);
+    border: 3px solid var(--white);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgb(15 42 68 / 0.3);
+    transition: transform var(--dur-press) var(--ease-out);
+}
+
+.rotate-control input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: var(--brand);
+    border: 3px solid var(--white);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgb(15 42 68 / 0.3);
+}
+
+.rotate-control input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+}
+
+.rotate-control input[type="range"]:focus {
+    box-shadow: none;
+}
+
+.rotate-control:has(input:focus-visible) {
+    border-color: var(--brand);
+    box-shadow: var(--focus);
+}
+
+@media (min-width: 30rem) {
+    .crop-tools {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
+}
+
+/* Phones: the live case under the cropper */
+.crop-preview {
+    display: flex;
+    justify-content: center;
+}
+
+.crop-preview__case {
+    --case-w: 7.5rem;
+}
+
+/* Computers see the live case in the Your Case panel. The design step fills the step area's full height, and the
+   editing area takes whatever the tools and buttons leave, so Use This Design ends level with the bottom of the panel. */
+@media (min-width: 48rem) {
+    .crop-preview {
+        display: none;
+    }
+
+    #step-design {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .dropzone {
+        flex: 1;
+        align-content: center;
+    }
+
+    #crop-area:not([hidden]) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .crop-layout {
+        flex: 1;
+        grid-template-rows: minmax(18rem, 1fr) auto auto;
+        min-height: 0;
+    }
+
+    /* The photo inside must not make the area taller: its size comes only from the space it is given */
+    .crop-frame {
+        height: auto;
+        contain: size;
+    }
+}
+
+/* The confirm dialog shows the finished case */
+.confirm-design {
+    text-align: center;
+}
+
+.confirm-design__case {
+    --case-w: 6.5rem;
+    margin: 0 auto var(--space-4);
+}
+
+.confirm-design .actions {
+    justify-content: center;
+}
+
+/* ---------- Form 4: review and pay ---------- */
+
+.pay-intro {
+    font-size: var(--text-lg);
+    color: var(--muted);
+}
+
+.order-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+    margin-bottom: var(--space-6);
+}
+
+.order-summary__case {
+    --case-w: 4.5rem;
+}
+
+/* Computers see the case in the Your Case panel, so the summary is just the facts */
+@media (min-width: 48rem) {
+    .order-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .order-summary__case {
+        display: none;
+    }
+}
+
+.order-summary__facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+}
+
+.order-summary__facts div {
+    display: grid;
+    gap: 0;
+}
+
+.order-summary__facts dt {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.order-summary__facts dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Every payment tile is the same size: the rows share one height, and the logos sit on the same line in each */
+.pay-tiles {
+    display: grid;
+    gap: var(--space-3);
+    /* The tiles lay themselves out by the width they get, not the screen's */
+    container-type: inline-size;
+}
+
+/* One full-width row per payment type: the name and a short line, then the logos; the check mark on the right */
+.pay-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: 0;
+}
+
+.pay-tile__text {
+    display: grid;
+    gap: 0.1rem;
+}
+
+.pay-tile__title {
+    font-weight: 600;
+}
+
+.pay-tile__detail {
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.pay-tile__logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.pay-tile__logos img {
+    display: block;
+    width: auto;
+    height: 1.25rem;
+}
+
+/* Room for the name and the logos side by side: logos on the right, lined up between tiles */
+@container (min-width: 30rem) {
+    .pay-tile {
+        grid-template-columns: minmax(0, 1fr) auto;
+        min-height: 4.75rem;
+    }
+
+    .pay-tile__logos {
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+    }
+}
+
+@media (min-width: 36rem) {
+
+    .order-summary__facts {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------- Offline and hold-ended screens ---------- */
+
+.state-card {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-12) var(--space-6);
+    text-align: center;
+}
+
+.state-card__icon {
+    color: var(--brand);
+}
+
+.state-card__icon svg {
+    display: block;
+}
+
+.state-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+/* Phones: one full-width button per row */
+@media (max-width: 35.99rem) {
+    .state-card__actions {
+        flex-direction: column;
+        align-self: stretch;
+    }
+}
+
+.state-card p {
+    max-width: 26rem;
+    color: var(--muted);
+}
+
+/* ---------- Reduce Motion ---------- */
+
+/* Nothing slides, nudges, or grows; the address box only fades in */
+@media (prefers-reduced-motion: reduce) {
+    .delivery-fields {
+        transform: none;
+        transition: opacity var(--dur-ui) ease;
+    }
+
+    .brand-tile svg,
+    .brand-tile:hover svg {
+        transform: none;
+        transition: none;
+    }
+
+    /* The drop area still changes color when a photo is over it, but does not grow */
+    .dropzone,
+    .dropzone.is-dragging {
+        transform: none;
+        transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .rotate-control input[type="range"]:active::-webkit-slider-thumb {
+        transform: none;
+    }
+}

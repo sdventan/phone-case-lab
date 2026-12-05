@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <!-- The home screen icon (iPhone adds the rounded corners): the logo on white -->
+  <defs>
+    <linearGradient id="pcl-app" x1="62" y1="0" x2="118" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0F2A44"/>
+      <stop offset="0.42" stop-color="#0F2A44"/>
+      <stop offset="0.56" stop-color="#F2705A"/>
+      <stop offset="0.68" stop-color="#F5B83D"/>
+      <stop offset="0.8" stop-color="#3FBF9A"/>
+      <stop offset="0.9" stop-color="#3B8FE0"/>
+      <stop offset="1" stop-color="#8B6BE8"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" fill="#FFFFFF"/>
+  <rect x="62" y="38" width="56" height="104" rx="15" fill="none" stroke="url(#pcl-app)" stroke-width="7"/>
+  <rect x="70.5" y="46.5" width="15" height="15" rx="4.5" fill="none" stroke="#0F2A44" stroke-width="5"/>
+</svg>

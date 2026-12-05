@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Your Order - Phone Case Lab</title>
+    <meta name="theme-color" content="#FFFFFF">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/order.css">
+    <link rel="stylesheet" href="/css/confirmation.css">
+    <script type="module" src="/js/payment.js"></script>
+</head>
+
+<body class="order-page confirm-page">
+    <noscript><p class="noscript">This page needs JavaScript to show your confirmation. Your confirmation number was also emailed to you.</p></noscript>
+
+    <!-- Only the logo, the same as the order page -->
+    <header class="site-header light">
+        <a href="/" class="brand">
+            <img src="/images/logo.svg" alt="" width="36" height="36">
+            <span class="brand-text">Phone Case Lab<small>Your Case, Your Style</small></span>
+        </a>
+    </header>
+
+    <main class="order-main">
+        <div class="confirm-layout" id="confirm-layout">
+            <div class="confirm-content">
+                <!-- Waiting for the payment callback (E12) -->
+                <section id="state-checking" class="confirm-state confirm-state--short" hidden>
+                    <h1 tabindex="-1">Confirming Your Payment</h1>
+                    <p class="confirm-lead" role="status">This usually takes a few seconds. Please keep this page open.</p>
+                    <div class="confirm-loader" aria-hidden="true"><span></span></div>
+                </section>
+
+                <!-- Paid: the confirmation number comes from the database, so it shows even if the email failed (FR16, NFR4) -->
+                <section id="state-paid" class="confirm-state" hidden>
+                    <h1 tabindex="-1">Salamat! Your Case Is Confirmed</h1>
+                    <p class="confirm-lead">We sent the same details to your email.</p>
+
+                    <div class="confirm-number">
+                        <p class="confirm-number__label">Confirmation Number</p>
+                        <div class="confirm-number__row">
+                            <strong class="confirm-number__value" id="confirmation-number"></strong>
+                            <button type="button" class="secondary confirm-number__copy" id="copy-button">
+                                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 5.5v-.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                                <span id="copy-label">Copy</span>
+                            </button>
+                        </div>
+                        <!-- Two parts that each stay on one line; on phones they stack and the dot between them is dropped -->
+                        <p class="confirm-number__hint"><span>Order <span id="order-id"></span></span><span class="confirm-number__dot" aria-hidden="true"> · </span><span id="number-hint">Show This At The Machine</span></p>
+                        <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
+                    </div>
+
+                    <dl class="confirm-facts card">
+                        <div><dt>Case</dt><dd id="fact-case"></dd></div>
+                        <div><dt>Paid</dt><dd id="fact-paid"></dd></div>
+                        <div><dt>Get It</dt><dd id="fact-get"></dd></div>
+                        <div id="fact-address-row" hidden><dt>Deliver To</dt><dd id="fact-address"></dd></div>
+                    </dl>
+
+                    <!-- Where the order is now; the bar gets darker as it moves along, like the order page's stepper -->
+                    <ol class="stepper confirm-progress" id="confirm-progress" aria-label="Order progress">
+                        <li>Paid</li>
+                        <li>Printing</li>
+                        <li id="progress-last">Ready For Pickup</li>
+                    </ol>
+
+                    <div class="confirm-visit" id="confirm-visit">
+                        <svg class="confirm-visit__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                        <div>
+                            <p class="confirm-visit__place" id="visit-place">Ayala Malls Fairview Terraces, UG Floor</p>
+                            <!-- PLACEHOLDER: confirm the timing for online orders with the owner -->
+                            <p class="confirm-visit__when" id="visit-when">Ready within 3 days. Pick it up within 7 days after that.</p>
+                        </div>
+                    </div>
+
+                    <div class="confirm-actions">
+                        <a class="button js-new-order" href="/order.html">Design Another Case</a>
+                        <a class="button secondary" id="directions" href="https://maps.app.goo.gl/jZR6woJi2PLksjhf8" target="_blank" rel="noopener">Get Directions</a>
+                    </div>
+                </section>
+
+                <!-- Not paid yet after about a minute -->
+                <section id="state-waiting" class="confirm-state confirm-state--short" hidden>
+                    <span class="confirm-state__icon"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M15.5 14.5h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <h1 tabindex="-1">We Haven't Received Your Payment Yet</h1>
+                    <p class="confirm-lead">If you finished paying, it may still be on its way. If you closed the payment page or it didn't go through, you can try again.</p>
+                    <div class="confirm-actions">
+                        <a id="try-again" class="button" href="/order.html">Try Paying Again</a>
+                        <button type="button" id="keep-waiting" class="secondary">Keep Waiting</button>
+                    </div>
+                </section>
+
+                <!-- The hold ended before a payment came through -->
+                <section id="state-expired" class="confirm-state confirm-state--short" hidden>
+                    <span class="confirm-state__icon"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <h1 tabindex="-1">Your Hold Has Ended</h1>
+                    <p class="confirm-lead">The 15 minutes ran out before a payment came through, so the case was released. No payment was taken.</p>
+                    <div class="confirm-actions">
+                        <a class="button js-new-order" href="/order.html">Start A New Order</a>
+                    </div>
+                </section>
+
+                <!-- This tab does not have the order, so nothing about it can be shown -->
+                <section id="state-unknown" class="confirm-state confirm-state--short" hidden>
+                    <span class="confirm-state__icon"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <h1 tabindex="-1">We Can't Find Your Order Here</h1>
+                    <p class="confirm-lead">This page only works in the tab where you ordered. If you paid, your confirmation number is in your email.</p>
+                    <div class="confirm-actions">
+                        <a class="button secondary" href="/">Back To Home</a>
+                    </div>
+                </section>
+
+                <!-- Support contact on every state (FR18) -->
+                <p id="support" class="note confirm-support"></p>
+            </div>
+
+            <!-- Their case: the phone's drawing with the design they approved -->
+            <aside class="confirm-case" id="confirm-case" aria-label="Your case" data-state="loading">
+                <div class="confirm-case__stage">
+                    <span class="confirm-sparkle" aria-hidden="true"></span>
+                    <span class="confirm-sparkle" aria-hidden="true"></span>
+                    <span class="confirm-sparkle" aria-hidden="true"></span>
+                    <span class="confirm-sparkle" aria-hidden="true"></span>
+                    <div class="confirm-case__figure" id="confirm-figure">
+                        <div class="case-mockup js-case-preview confirm-case__case" data-model="iphone-17" aria-hidden="true">
+                            <div class="case-mockup__art"><div class="preview-design"></div></div>
+                            <div class="case-mockup__camera"></div>
+                            <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                        </div>
+                        <span class="badge success confirm-case__badge" id="confirm-badge">Confirmed</span>
+                    </div>
+                </div>
+                <div class="confirm-case__info">
+                    <p class="confirm-case__model" id="case-model">Your Case</p>
+                    <p class="confirm-case__detail" id="case-detail"></p>
+                </div>
+            </aside>
+        </div>
+    </main>
+</body>
+
+</html>

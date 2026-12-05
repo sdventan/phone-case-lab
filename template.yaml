@@ -1,0 +1,473 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Phone Case Lab: the site on S3 and CloudFront, the API and scheduled jobs on Lambda.
+  One copy per stage (staging, live). Deploy with npm run deploy:staging (see README).
+
+# ---------- Settings for each stage (samconfig.toml holds the values; nothing secret goes here) ----------
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [staging, live]
+    Description: staging is hidden behind the gate; live is the public site
+  DomainName:
+    Type: String
+    Description: The site's address, for example staging.phonecaselab.net or phonecaselab.net
+  AlternateDomainName:
+    Type: String
+    Default: ''
+    Description: Optional second address for the same site (www.phonecaselab.net on live); blank for none
+  HostedZoneId:
+    Type: String
+    Default: ''
+    Description: >
+      The Route 53 hosted zone of phonecaselab.net, if it is in this same AWS account. Leave blank when the zone
+      is in another account (like the management account): then add the A record yourself, pointing at the
+      DistributionDomain output
+  CertificateArn:
+    Type: String
+    Description: The ACM certificate for phonecaselab.net and *.phonecaselab.net (must be in us-east-1)
+  GateSecret:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Staging only. Open https://<domain>/?unlock=<this> once to get in. Blank turns the gate off (live)
+  DbHost:
+    Type: String
+    Description: Neon's pooled host for this stage (the part after @ in the connection string, up to the /)
+  DbName:
+    Type: String
+  DbUser:
+    Type: String
+  DesignsBucket:
+    Type: String
+    Description: The existing private S3 bucket for customer designs (in ServicesRegion)
+  ServicesRegion:
+    Type: String
+    Default: us-east-2
+    Description: Where Cognito, SES, and the designs bucket live
+  CognitoUserPoolId:
+    Type: String
+  CognitoClientId:
+    Type: String
+  CognitoDomain:
+    Type: String
+    Description: The Cognito managed login address, starting with https://
+  PaycoolsApiBase:
+    Type: String
+    Description: PayCools' API address (the UAT one until go-live)
+  SesFromEmail:
+    Type: String
+    Description: For example Phone Case Lab <orders@phonecaselab.net>
+  SupportEmail:
+    Type: String
+  SupportPhone:
+    Type: String
+    Default: ''
+  SweepSchedule:
+    Type: String
+    Default: rate(1 minute)
+    Description: How often the hold sweep runs
+  EmailRetrySchedule:
+    Type: String
+    Default: rate(15 minutes)
+    Description: How often failed confirmation emails are retried
+
+Conditions:
+  GateOn: !Not [!Equals [!Ref GateSecret, '']]
+  HasAlternateDomain: !Not [!Equals [!Ref AlternateDomainName, '']]
+  HasZone: !Not [!Equals [!Ref HostedZoneId, '']]
+  HasZoneAndAlternate: !And [!Condition HasZone, !Condition HasAlternateDomain]
+  IsStaging: !Equals [!Ref Stage, staging]
+
+# ---------- Lambda: every function runs the same bundle (npm run build:lambda makes dist/lambda) ----------
+Globals:
+  Function:
+    CodeUri: dist/lambda/
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 29
+    Environment:
+      Variables:
+        NODE_OPTIONS: --enable-source-maps
+        # Secrets (DB_PASSWORD, PAYCOOLS_APP_ID, PAYCOOLS_SECRET_KEY, PAYCOOLS_PRIVATE_KEY) come from here (secrets.js)
+        SECRETS_PATH: !Sub /phone-case-lab/${Stage}/
+        SERVICES_REGION: !Ref ServicesRegion
+        DB_HOST: !Ref DbHost
+        DB_PORT: '5432'
+        DB_NAME: !Ref DbName
+        DB_USER: !Ref DbUser
+        DB_SSL: 'true'
+        DB_POOL_MAX: '2'
+        S3_BUCKET_NAME: !Ref DesignsBucket
+        COGNITO_USER_POOL_ID: !Ref CognitoUserPoolId
+        COGNITO_CLIENT_ID: !Ref CognitoClientId
+        COGNITO_DOMAIN: !Ref CognitoDomain
+        PAYCOOLS_API_BASE: !Ref PaycoolsApiBase
+        PAYMENT_RETURN_URL: !Sub https://${DomainName}/payment
+        PAYCOOLS_NOTIFY_URL: !Sub https://${DomainName}/webhooks/paycools
+        SES_FROM_EMAIL: !Ref SesFromEmail
+        SUPPORT_EMAIL: !Ref SupportEmail
+        SUPPORT_PHONE: !Ref SupportPhone
+
+Resources:
+  # Everything the functions may do: read their own secrets, use the designs bucket, and send email
+  AppPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: [ssm:GetParametersByPath]
+            Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/phone-case-lab/${Stage}
+          - Effect: Allow
+            Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
+            Resource: !Sub arn:${AWS::Partition}:s3:::${DesignsBucket}/*
+          - Effect: Allow
+            Action: [ses:SendEmail]
+            Resource: '*'
+
+  # The API: every request CloudFront sends to the API paths
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda.api
+      Policies: [!Ref AppPolicy]
+      Events:
+        AllRequests:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+
+  # The scheduled jobs (the same ones server.js runs on timers on your laptop)
+  ExpireHoldsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda.expireHolds
+      Policies: [!Ref AppPolicy]
+      Events:
+        Every:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: !Ref SweepSchedule
+
+  RetryEmailsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda.retryEmails
+      Policies: [!Ref AppPolicy]
+      Events:
+        Every:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: !Ref EmailRetrySchedule
+
+  PickupCheckFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda.pickupCheck
+      Policies: [!Ref AppPolicy]
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 day)
+
+  # ---------- The site files (npm run build:site makes dist/site; aws s3 sync uploads it) ----------
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # Only this site's CloudFront distribution may read the bucket
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub ${SiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+
+  SiteOriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub phone-case-lab-${Stage}-site
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # ---------- CloudFront functions: the staging gate, and clean URLs for the pages ----------
+  # Pages: the gate, then clean URLs like Express's extensions: ['html'] (/payment -> /payment.html, /console/ -> /console/index.html)
+  PageFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub phone-case-lab-${Stage}-pages
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Staging gate and clean URLs for the site's pages
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub |
+        var GATE = '${GateSecret}';
+        var COOKIE = 'pcl_gate';
+        function gate(request) {
+          if (!GATE) return null;
+          var cookie = request.cookies[COOKIE];
+          if (cookie && cookie.value === GATE) return null;
+          var unlock = request.querystring.unlock;
+          if (unlock && unlock.value === GATE) {
+            return {
+              statusCode: 302,
+              statusDescription: 'Found',
+              headers: { location: { value: request.uri }, 'cache-control': { value: 'no-store' } },
+              cookies: { pcl_gate: { value: GATE, attributes: 'Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax' } }
+            };
+          }
+          return {
+            statusCode: 403,
+            statusDescription: 'Forbidden',
+            headers: { 'content-type': { value: 'text/plain; charset=utf-8' }, 'cache-control': { value: 'no-store' } },
+            body: 'This site is not open yet.'
+          };
+        }
+        function handler(event) {
+          var request = event.request;
+          var blocked = gate(request);
+          if (blocked) return blocked;
+          var uri = request.uri;
+          if (uri === '/console') {
+            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: '/console/' } } };
+          }
+          if (uri.endsWith('/')) {
+            request.uri = uri + 'index.html';
+          } else if (uri.lastIndexOf('.') < uri.lastIndexOf('/')) {
+            request.uri = uri + '.html';
+          }
+          return request;
+        }
+
+  # API paths: only the gate (PayCools' callback path skips this function, so it can always reach us)
+  ApiGateFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub phone-case-lab-${Stage}-api-gate
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Staging gate for the API paths
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub |
+        var GATE = '${GateSecret}';
+        function handler(event) {
+          var request = event.request;
+          if (!GATE) return request;
+          var cookie = request.cookies.pcl_gate;
+          if (cookie && cookie.value === GATE) return request;
+          return {
+            statusCode: 403,
+            statusDescription: 'Forbidden',
+            headers: { 'content-type': { value: 'application/json' }, 'cache-control': { value: 'no-store' } },
+            body: '{"error":"This site is not open yet."}'
+          };
+        }
+
+  # The API paths are never cached. It still names the Authorization header, because CloudFront only passes
+  # the staff sign-in token on to the API when a cache policy includes it (that needs a max TTL above 0)
+  ApiCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub phone-case-lab-${Stage}-api
+        Comment: Not cached; passes the Authorization header to the API
+        MinTTL: 0
+        DefaultTTL: 0
+        MaxTTL: 1
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: false
+          HeadersConfig:
+            HeaderBehavior: whitelist
+            Headers: [Authorization]
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: all
+
+  # Staging only: tells search engines not to list the site
+  NoIndexHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Condition: IsStaging
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub phone-case-lab-${Stage}-noindex
+        CustomHeadersConfig:
+          Items:
+            - Header: X-Robots-Tag
+              Value: noindex, nofollow
+              Override: true
+
+  # ---------- CloudFront: one address for the pages (S3) and the API (API Gateway) ----------
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub Phone Case Lab ${Stage}
+        Aliases: !If [HasAlternateDomain, [!Ref DomainName, !Ref AlternateDomainName], [!Ref DomainName]]
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        DefaultRootObject: index.html
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOriginAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+          - Id: api
+            DomainName: !Sub ${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        # Pages, styles, scripts, and images: cached at the edge (deploy:staging clears the cache after each upload)
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6          # Managed-CachingOptimized
+          ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt PageFunction.FunctionMetadata.FunctionARN
+        # The API paths: never cached (ApiCachePolicy), and every header, cookie, and query string is passed on
+        CacheBehaviors:
+          - PathPattern: /webhooks/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+          - PathPattern: /orders*
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
+          - PathPattern: /staff/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
+          - PathPattern: /case-products/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
+          - PathPattern: /phone-models
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
+          - PathPattern: /payment-methods
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
+          - PathPattern: /support
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
+          - PathPattern: /console-config
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: !Ref ApiCachePolicy
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: !If [IsStaging, !Ref NoIndexHeaders, !Ref AWS::NoValue]
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
+
+  # ---------- DNS: the address points at CloudFront (only when the hosted zone is in this account) ----------
+  SiteRecord:
+    Type: AWS::Route53::RecordSet
+    Condition: HasZone
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt Distribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2        # CloudFront's fixed hosted zone ID
+
+  AlternateRecord:
+    Type: AWS::Route53::RecordSet
+    Condition: HasZoneAndAlternate
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref AlternateDomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt Distribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+
+Outputs:
+  SiteUrl:
+    Value: !Sub https://${DomainName}
+  SiteBucketName:
+    Description: Upload the site here (npm run deploy:staging does this)
+    Value: !Ref SiteBucket
+  DistributionId:
+    Description: Used to clear CloudFront's cache after an upload
+    Value: !Ref Distribution
+  DistributionDomain:
+    Description: When HostedZoneId is blank, point the site's A record (an alias) at this CloudFront address
+    Value: !GetAtt Distribution.DomainName

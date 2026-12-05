@@ -1,0 +1,1073 @@
+/* styles.css: The Phone Case Lab look for every page: blue to white, clean, premium, and a little playful.
+   Mobile-first: phone styles come first, and wider screens add to them.
+   Sections: 1 fonts, 2 tokens, 3 base, 4 layout, 5 components, 6 motion, 7 staff console, 8 utilities */
+
+/* ---------- 1. Fonts (served from our own server, see app.js) ---------- */
+
+@font-face {
+    font-family: "Outfit";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("/vendor/fonts/outfit/outfit-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Outfit";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("/vendor/fonts/outfit/outfit-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "DM Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 1000;
+    src: url("/vendor/fonts/dm-sans/dm-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "DM Sans";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 1000;
+    src: url("/vendor/fonts/dm-sans/dm-sans-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- 2. Tokens ---------- */
+
+:root {
+    /* Brand: blue to white, from the logo and the machine */
+    --ink: #0F2A44;          /* deep navy: text and the logo outline */
+    --brand: #3B63C9;        /* royal blue: the logo's V and main buttons (5.5:1 on white) */
+    --brand-deep: #2A4AA0;   /* hover and pressed */
+    --sky: #8CCBEA;          /* the machine's panel; backgrounds and accents, never text */
+    --ice: #EAF6FC;          /* the soft panel glow */
+    --white: #FFFFFF;
+
+    /* Playful accents from the printed cases: muted, never neon, decoration only */
+    --coral: #F08A6E;
+    --lilac: #B9A7F0;
+    --mint: #9ED9C3;
+    --butter: #F6D98B;
+
+    /* Feedback */
+    --success: #1A7A50;
+    --success-bg: #E7F6EE;
+    --warning: #B7791F;
+    --warning-bg: #FDF4E3;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+
+    /* Text and lines */
+    --text: var(--ink);
+    --muted: #51657A;        /* still above 4.5:1 on white */
+    --border: #D6E4EF;
+    --border-strong: #B9CEDF;
+
+    /* Older names still used in a few places */
+    --brand-dark: var(--brand-deep);
+    --error: var(--danger);
+    --error-bg: var(--danger-bg);
+    --ok-bg: var(--ice);
+
+    /* The machine's look: a sky panel fading to white, with a soft glow */
+    --grad-panel: linear-gradient(180deg, #DDF0FA 0%, #F4FAFE 45%, #FFFFFF 100%);
+    --glow: 0 0 0 1px rgb(255 255 255 / 0.8), 0 0 40px rgb(140 203 234 / 0.55);
+
+    /* Type */
+    --font-display: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --text-sm: 0.875rem;     /* 14px */
+    --text-base: 1rem;       /* 16px: body, and the minimum for inputs */
+    --text-lg: 1.125rem;     /* 18px */
+    --text-xl: 1.375rem;     /* 22px */
+    --text-2xl: 1.75rem;     /* 28px */
+    --text-3xl: 2.25rem;     /* 36px */
+    --text-hero: clamp(2.25rem, 1.5rem + 3.6vw, 4rem); /* 36px on phones up to 64px */
+
+    /* Spacing */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+
+    /* Corners */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.875rem;
+    --radius-lg: 1.25rem;
+    --radius-pill: 999px;          /* small status badges only */
+    --radius-button: 0.75rem;      /* buttons: rounded rectangles like the machine's panels */
+
+    /* Shadows: soft and blue-tinted, like light from the machine */
+    --shadow-sm: 0 1px 2px rgb(15 42 68 / 0.06), 0 1px 1px rgb(15 42 68 / 0.04);
+    --shadow-md: 0 6px 16px rgb(15 42 68 / 0.08), 0 2px 4px rgb(15 42 68 / 0.05);
+    --shadow-lg: 0 18px 40px rgb(15 42 68 / 0.14), 0 4px 10px rgb(15 42 68 / 0.06);
+
+    /* Motion (from Emil Kowalski's animate skill) */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);      /* things appearing or responding */
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* things moving across the screen */
+    --dur-press: 140ms;   /* button and card press */
+    --dur-ui: 220ms;      /* cards, dialogs, step changes */
+    --dur-reveal: 600ms;  /* landing page sections fading in */
+
+    /* Keyboard focus */
+    --focus: 0 0 0 3px var(--white), 0 0 0 6px var(--brand);
+}
+
+/* ---------- 3. Base ---------- */
+
+* {
+    box-sizing: border-box;
+}
+
+/* Anything marked hidden stays hidden, even when a class gives it a layout (grid, flex) */
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-tap-highlight-color: transparent; /* no grey flash on tap; every control has its own :active */
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--white);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: var(--text-3xl);
+}
+
+h2 {
+    font-size: var(--text-2xl);
+}
+
+h3 {
+    font-size: var(--text-xl);
+}
+
+p {
+    margin: 0 0 var(--space-4);
+}
+
+a {
+    color: var(--brand);
+    text-underline-offset: 0.2em;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Headings get focus from the script only so screen readers start reading there; they need no focus ring */
+[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* A clear focus ring for keyboard users (not shown for mouse clicks) */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+}
+
+/* ---------- 4. Layout ---------- */
+
+.site-header {
+    padding: var(--space-4);
+    background: var(--ink);
+}
+
+.brand {
+    color: var(--white);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* The light customer header: logo mark, name, links, and one button; it stays at the top while scrolling */
+.site-header.light {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: max(var(--space-3), env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3);
+    /* Solid, not frosted: a blur behind a sticky header is redrawn on every scroll frame */
+    background: rgb(255 255 255 / 0.97);
+    box-shadow: 0 1px 12px rgb(15 42 68 / 0.06);
+}
+
+.site-header.light .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+}
+
+.brand img {
+    display: block;
+    width: auto;
+    height: 2.1rem;
+}
+
+.brand-text {
+    display: grid;
+    line-height: 1.1;
+}
+
+.brand-text small {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.site-nav {
+    display: none;
+    gap: var(--space-6);
+    margin-left: auto;
+}
+
+.site-nav a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.header-cta {
+    margin-left: auto;
+}
+
+/* The name and the button always stay on one line */
+.brand-text,
+.header-cta {
+    white-space: nowrap;
+}
+
+/* The smallest phones (under 360px) don't fit the full name and the full button:
+   the button shows "Design", and screen readers still hear "Design Your Case" */
+@media (max-width: 22.49rem) {
+    .header-cta__more {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.header-cta.button {
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    font-size: var(--text-sm);
+}
+
+@media (min-width: 48rem) {
+    .site-nav {
+        display: flex;
+    }
+
+    .header-cta {
+        margin-left: 0;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .site-nav a:hover {
+        color: var(--brand);
+    }
+}
+
+main {
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+@media (min-width: 48rem) {
+    .site-header {
+        padding: var(--space-4) var(--space-8);
+    }
+
+    main {
+        max-width: 40rem;
+        padding-top: 2.5rem;
+    }
+
+    h1 {
+        font-size: 2.5rem;
+    }
+}
+
+/* ---------- 5. Components ---------- */
+
+/* Buttons: 48px tall, press to 97%, hover only with a mouse */
+button,
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 0 1.4rem;
+    font: 600 var(--text-base) / 1.2 var(--font-body);
+    color: var(--white);
+    background: var(--brand);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-button);
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform var(--dur-press) var(--ease-out), background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+button:active:not(:disabled),
+.button:active {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+button.secondary,
+.button.secondary {
+    color: var(--ink);
+    background: var(--white);
+    border-color: var(--border-strong);
+}
+
+button.danger,
+.button.danger {
+    background: var(--danger);
+}
+
+button.ghost,
+.button.ghost {
+    color: var(--brand);
+    background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    button:hover:not(:disabled),
+    .button:hover {
+        background: var(--brand-deep);
+    }
+
+    button.secondary:hover:not(:disabled),
+    .button.secondary:hover {
+        background: var(--ice);
+        border-color: var(--brand);
+    }
+
+    button.danger:hover:not(:disabled),
+    .button.danger:hover {
+        background: #991B1B;
+    }
+
+    button.ghost:hover:not(:disabled),
+    .button.ghost:hover {
+        background: var(--ice);
+    }
+}
+
+/* Loading: a small spinner before the label */
+.is-loading::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* Form fields: 16px text so iPhones do not zoom in */
+label {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-weight: 600;
+}
+
+input,
+textarea,
+select {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: var(--space-2);
+    padding: 0.7rem 0.9rem;
+    font: 400 var(--text-base) / 1.4 var(--font-body);
+    color: var(--text);
+    background: var(--white);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* Menus use our own chevron instead of the browser's, set in from the right edge as far as the text is from the left */
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.6rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%233B63C9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1.1rem;
+    cursor: pointer;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #66788B;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgb(59 99 201 / 0.18);
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+input[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 4px rgb(185 28 28 / 0.15);
+}
+
+input[type="file"] {
+    padding: var(--space-2);
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: var(--space-3);
+    padding: 0.55rem 1rem;
+    font: 600 var(--text-sm) / 1 var(--font-body);
+    color: var(--ink);
+    background: var(--ice);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-button);
+    cursor: pointer;
+}
+
+fieldset {
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    border: 0;
+}
+
+legend {
+    margin-bottom: var(--space-2);
+    font-weight: 600;
+}
+
+/* Choice cards (pickup or delivery, phone models): the whole card is the radio button */
+.choice,
+.model-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+    padding: var(--space-4);
+    padding-right: 3rem;
+    font-weight: 500;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform var(--dur-press) var(--ease-out), border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.choice input,
+.model-option input {
+    width: 1.15rem;
+    height: 1.15rem;
+    min-height: 0;
+    margin: 0;
+    accent-color: var(--brand);
+    box-shadow: none;
+}
+
+.choice:active,
+.model-option:active {
+    transform: scale(0.985);
+}
+
+/* Chosen: blue border, ice fill, and a check mark that draws in from the left */
+.choice:has(input:checked),
+.model-option:has(input:checked) {
+    background: var(--ice);
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand), var(--shadow-md);
+}
+
+.choice::after,
+.model-option::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: var(--space-4);
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-top: -0.7rem;
+    background: var(--brand);
+    border-radius: 50%;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.3 8.7-6.2 6.6a1 1 0 0 1-1.5 0l-3-3.1 1.4-1.4 2.3 2.3 5.5-5.8 1.5 1.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.3 8.7-6.2 6.6a1 1 0 0 1-1.5 0l-3-3.1 1.4-1.4 2.3 2.3 5.5-5.8 1.5 1.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    transition: clip-path var(--dur-ui) var(--ease-out), opacity 120ms ease;
+}
+
+.choice:has(input:checked)::after,
+.model-option:has(input:checked)::after {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+}
+
+/* A keyboard user sees a ring around the whole card instead of the small circle */
+.choice:has(input:focus-visible),
+.model-option:has(input:focus-visible) {
+    box-shadow: var(--focus);
+}
+
+.choice input:focus-visible,
+.model-option input:focus-visible {
+    outline: none;
+}
+
+.model-option:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.model-name {
+    flex: 1;
+    font-weight: 600;
+}
+
+.model-detail {
+    color: var(--muted);
+}
+
+.out-of-stock {
+    color: var(--danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .choice:hover,
+    .model-option:hover:not(:has(input:disabled)) {
+        border-color: var(--sky);
+        box-shadow: var(--shadow-md);
+    }
+}
+
+/* Cards and the machine-style panel */
+.card {
+    padding: var(--space-6);
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.panel {
+    position: relative;
+    padding: var(--space-8) var(--space-6);
+    background: var(--grad-panel);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glow);
+    overflow: hidden;
+}
+
+/* Badges: stock and order statuses */
+.badge,
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.7rem;
+    font: 600 var(--text-sm) / 1.4 var(--font-body);
+    color: var(--brand-deep);
+    background: var(--ice);
+    border-radius: var(--radius-pill);
+}
+
+.badge.success {
+    color: var(--success);
+    background: var(--success-bg);
+}
+
+.badge.warning {
+    color: #8A5A12;
+    background: var(--warning-bg);
+}
+
+.badge.danger {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.badge.neutral {
+    color: var(--muted);
+    background: #EEF2F6;
+}
+
+/* Messages */
+.errors {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-8);
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-radius: var(--radius-md);
+}
+
+.note {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.too-small {
+    color: var(--danger);
+}
+
+.noscript {
+    margin: var(--space-4);
+    padding: var(--space-4);
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-radius: var(--radius-md);
+}
+
+/* The 15-minute hold */
+.hold-banner {
+    padding: var(--space-3) var(--space-4);
+    background: var(--ice);
+    border-radius: var(--radius-md);
+}
+
+.hold-bar {
+    height: 6px;
+    background: var(--ice);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+}
+
+.hold-bar__fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), var(--sky));
+    border-radius: inherit;
+    transform-origin: left;
+    transition: transform 1s linear, background-color 300ms ease;
+}
+
+.hold-bar.is-warning .hold-bar__fill {
+    background: var(--warning);
+}
+
+/* Order steps 1 to 4 */
+.stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+/* Each step has a grey track (::before) and a blue fill (::after) that grows from the left */
+.stepper li {
+    position: relative;
+    padding-top: 0.85rem;
+}
+
+.stepper li::before,
+.stepper li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    border-radius: var(--radius-pill);
+}
+
+.stepper li::before {
+    background: var(--border);
+}
+
+.stepper li::after {
+    background: var(--step-color);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 400ms var(--ease-out), background-color 400ms ease;
+}
+
+/* The bar gets darker as the customer moves forward: light sky at Details, deep blue at Pay */
+.stepper {
+    --step-color: #8CCBEA;
+}
+
+.stepper:has(li:nth-child(2)[aria-current="step"]) {
+    --step-color: #5E97DD;
+}
+
+.stepper:has(li:nth-child(3)[aria-current="step"]) {
+    --step-color: var(--brand);
+}
+
+.stepper:has(li:nth-child(4)[aria-current="step"]) {
+    --step-color: #1F3F8F;
+}
+
+.stepper li.is-done::after,
+.stepper li[aria-current="step"]::after {
+    transform: scaleX(1);
+}
+
+.stepper li[aria-current="step"] {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Dialogs fade and scale in from 96% */
+dialog {
+    width: calc(100% - 2rem);
+    max-width: 28rem;
+    padding: var(--space-6);
+    color: var(--text);
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out), overlay var(--dur-ui) allow-discrete, display var(--dur-ui) allow-discrete;
+}
+
+dialog:not([open]) {
+    opacity: 0;
+    transform: scale(0.96);
+}
+
+@starting-style {
+    dialog[open] {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+dialog::backdrop {
+    background: rgb(15 42 68 / 0.45);
+    backdrop-filter: blur(2px);
+}
+
+/* The phone-case mockup: any design inside a case with a camera bump */
+.case-mockup {
+    --case-w: 11rem;
+    position: relative;
+    flex: none;
+    width: var(--case-w);
+    aspect-ratio: 9 / 19;
+    padding: calc(var(--case-w) * 0.035);
+    background: linear-gradient(145deg, rgb(255 255 255 / 0.95), rgb(234 246 252 / 0.8));
+    border-radius: calc(var(--case-w) * 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), var(--shadow-lg);
+}
+
+.case-mockup__art {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ice);
+    border-radius: calc(var(--case-w) * 0.13);
+}
+
+.case-mockup__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* A soft shine across the case */
+.case-mockup::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(120deg, rgb(255 255 255 / 0.35) 0%, rgb(255 255 255 / 0) 35%);
+    pointer-events: none;
+}
+
+.case-mockup__camera {
+    position: absolute;
+    top: 5%;
+    left: 8%;
+    width: 38%;
+    aspect-ratio: 1;
+    background:
+        radial-gradient(circle at 30% 30%, #18222E 0 16%, #3A4656 17% 21%, transparent 22%),
+        radial-gradient(circle at 30% 72%, #18222E 0 16%, #3A4656 17% 21%, transparent 22%),
+        radial-gradient(circle at 74% 50%, #F3E9C6 0 6%, transparent 7%),
+        rgb(255 255 255 / 0.6);
+    border-radius: 28%;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85), 0 4px 10px rgb(15 42 68 / 0.18);
+    backdrop-filter: blur(6px);
+}
+
+/* Real phone models: a clear-case overlay (an SVG in /images/cases/) sits on top of the design.
+   Each model sets its shape: width-to-height ratio, outer corner, and the corner of the design inside the rim.
+   The numbers match the SVGs, which are 300 units wide with an 8-unit rim (from public/js/caseShapes.js). */
+.case-mockup[data-model] {
+    --rim: 0.0267;
+    aspect-ratio: var(--ratio);
+    padding: 0;
+    background: none;
+    border-radius: calc(var(--case-w) * var(--r-outer));
+    box-shadow: var(--shadow-lg);
+}
+
+/* The model shapes are shared by the flat mockups and the 3D case on the landing page */
+:is(.case-mockup, .case3d)[data-model="iphone-17"] {
+    --ratio: 300 / 628;
+    --r-outer: 0.1742;
+    --r-inner: 0.1475;
+}
+
+:is(.case-mockup, .case3d)[data-model="galaxy-s24"] {
+    --ratio: 300 / 625;
+    --r-outer: 0.1479;
+    --r-inner: 0.1212;
+}
+
+:is(.case-mockup, .case3d)[data-model="honor-200"] {
+    --ratio: 300 / 649;
+    --r-outer: 0.1608;
+    --r-inner: 0.1341;
+}
+
+.case-mockup[data-model] .case-mockup__art {
+    position: absolute;
+    inset: calc(var(--case-w) * var(--rim));
+    width: auto;
+    height: auto;
+    border-radius: calc(var(--case-w) * var(--r-inner));
+}
+
+.case-mockup__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* The overlay has its own shine, so the generic one is not needed */
+.case-mockup[data-model]::after {
+    content: none;
+}
+
+/* Landing page list (redesigned in 12b) */
+.how-it-works {
+    padding-left: 1.25rem;
+}
+
+/* Design step crop area */
+.crop-frame {
+    height: min(70vh, 34rem);
+    margin-bottom: var(--space-2);
+    background: var(--ice);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.crop-frame img {
+    display: block;
+    max-width: 100%;
+}
+
+/* ---------- 6. Motion ---------- */
+
+/* Sections fade up once as they scroll into view (motion.js adds .motion-ready and .is-visible).
+   Without the script, nothing is hidden. */
+.motion-ready .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+    transition-delay: var(--delay, 0ms);
+}
+
+.motion-ready .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* A slow drift with a tiny tilt; each element sets its own speed so they never move together */
+.float {
+    animation: float var(--float-dur, 7s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(var(--tilt, 0deg));
+    }
+
+    50% {
+        transform: translateY(-12px) rotate(calc(var(--tilt, 0deg) + 1.5deg));
+    }
+}
+
+/* Soft light dots that drift up and twinkle, like the machine's display; decoration only */
+.sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sparkles span {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size, 8px);
+    height: var(--size, 8px);
+    background: radial-gradient(circle, rgb(255 255 255 / 0.95) 0%, rgb(var(--tint, 140 203 234) / 0.7) 45%, transparent 70%);
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle var(--d, 6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes twinkle {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.8);
+    }
+
+    40%, 60% {
+        opacity: 0.9;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-28px) scale(1.1);
+    }
+}
+
+/* Reduce Motion: no movement, only gentle fades */
+@media (prefers-reduced-motion: reduce) {
+    .float,
+    .sparkles span,
+    .is-loading::before {
+        animation: none;
+    }
+
+    .sparkles span {
+        opacity: 0.6;
+    }
+
+    .motion-ready .reveal {
+        transform: none;
+        transition: opacity 300ms ease;
+    }
+
+    button:active:not(:disabled),
+    .button:active,
+    .choice:active,
+    .model-option:active {
+        transform: none;
+    }
+
+    dialog,
+    dialog:not([open]) {
+        transform: none;
+    }
+}
+
+/* ---------- 7. Staff console: in console.css ---------- */
+
+/* ---------- 8. Utilities ---------- */
+
+/* "Skip To Content": hidden above the page until a keyboard user tabs to it, then it drops in at the top left */
+.skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -4rem;
+    z-index: 30;
+    padding: var(--space-2) var(--space-4);
+    color: var(--white);
+    background: var(--ink);
+    border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+    top: var(--space-2);
+}
+
+
+/* Text that only screen readers hear */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

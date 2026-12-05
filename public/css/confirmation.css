@@ -1,0 +1,483 @@
+/* confirmation.css: The page customers come back to after paying (/payment).
+   It uses the order page's frame (order.css): the same header, the same form column on the left, and the same set-size case panel on the right.
+   This is one of the rare screens that gets delight: the case swings in once when the payment is confirmed. */
+
+/* ---------- Page frame ---------- */
+
+.confirm-layout {
+    display: grid;
+    gap: var(--space-6);
+}
+
+/* Phones: the case comes first, smaller, then the state */
+.confirm-case {
+    order: -1;
+}
+
+/* Computers: the state on the left, the case panel on the right at one set height, like the order page */
+@media (min-width: 48rem) {
+    .confirm-layout {
+        --panel-h: max(30rem, calc(100svh - var(--header-h, 4rem) - var(--space-8) * 2));
+        grid-template-columns: minmax(0, 1fr) 17rem;
+        align-items: start;
+        gap: var(--space-8);
+    }
+
+    .confirm-case {
+        order: 0;
+    }
+
+    /* The left column is at least as tall as the panel, and the support line sits at its bottom,
+       so both columns end on the same line whichever state is showing */
+    .confirm-content {
+        display: flex;
+        flex-direction: column;
+        min-height: var(--panel-h);
+    }
+
+    /* Short states (no order details) sit a third of the way down, so the column doesn't look empty under them */
+    .confirm-state--short {
+        margin-block: auto;
+    }
+
+    .confirm-content .confirm-support {
+        margin: auto 0 0;
+        padding-top: var(--space-8);
+    }
+}
+
+@media (min-width: 64rem) {
+    .confirm-layout {
+        grid-template-columns: 36rem minmax(0, 1fr);
+        column-gap: var(--space-12);
+    }
+}
+
+/* ---------- The states ---------- */
+
+.confirm-state {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.confirm-state h1 {
+    margin: 0;
+    font-size: clamp(var(--text-2xl), 1.4rem + 1vw, var(--text-3xl));
+}
+
+.confirm-state__icon {
+    color: var(--brand);
+}
+
+.confirm-state__icon svg {
+    display: block;
+}
+
+.confirm-lead {
+    margin: calc(var(--space-2) * -1) 0 0;
+    font-size: var(--text-lg);
+    color: var(--muted);
+}
+
+.confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+/* Phones: one button per row, each the full width, in easy reach of a thumb */
+@media (max-width: 35.99rem) {
+    .confirm-actions {
+        flex-direction: column;
+    }
+}
+
+.confirm-support {
+    margin: var(--space-8) 0 0;
+}
+
+.confirm-support:empty {
+    display: none;
+}
+
+/* Checking: a calm bar that slides across while the page waits */
+.confirm-loader {
+    max-width: 20rem;
+    height: 6px;
+    overflow: hidden;
+    background: var(--ice);
+    border-radius: var(--radius-pill);
+}
+
+.confirm-loader span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky), var(--brand));
+    border-radius: inherit;
+    animation: confirm-load 1.4s var(--ease-in-out) infinite;
+}
+
+@keyframes confirm-load {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+/* ---------- Paid: the confirmation number, the order, where it is, and where to get it ---------- */
+
+.confirm-number {
+    padding: var(--space-4) var(--space-6);
+    background: var(--ice);
+    border-radius: var(--radius-lg);
+}
+
+.confirm-number p {
+    margin: 0;
+}
+
+.confirm-number__label,
+.confirm-number__hint {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.confirm-number__hint > span {
+    white-space: nowrap;
+}
+
+/* Phones: the order ID and the hint get a line each, with no dot between them */
+@media (max-width: 35.99rem) {
+    .confirm-number {
+        padding: var(--space-4);
+    }
+
+    .confirm-number__hint > span:not(.confirm-number__dot) {
+        display: block;
+    }
+
+    .confirm-number__dot {
+        display: none;
+    }
+
+    .confirm-number .confirm-number__value {
+        font-size: var(--text-2xl);
+    }
+}
+
+.confirm-number__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+
+.confirm-number__value {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.confirm-number__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--white);
+}
+
+.confirm-facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-4) var(--space-6);
+}
+
+.confirm-facts div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+}
+
+.confirm-facts dt {
+    color: var(--muted);
+}
+
+.confirm-facts dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Three steps instead of the order page's four; the shared stepper colors each step */
+.confirm-progress {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: var(--space-2) 0 0;
+}
+
+/* Phones: each label stays on one line, so the last step takes the room its longer label needs */
+@media (max-width: 35.99rem) {
+    .confirm-progress {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    }
+
+    .confirm-progress li {
+        white-space: nowrap;
+    }
+}
+
+.confirm-visit {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.confirm-visit__icon {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--brand);
+}
+
+.confirm-visit p {
+    margin: 0;
+}
+
+.confirm-visit__place {
+    font-weight: 600;
+}
+
+.confirm-visit__when {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+/* ---------- The case panel ---------- */
+
+.confirm-case {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4);
+    text-align: center;
+    background: var(--ice);
+    border-radius: var(--radius-lg);
+}
+
+/* The stage's size is what the case measures against (container units) */
+.confirm-case__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-self: stretch;
+    height: 14rem;
+    container-type: size;
+}
+
+/* A soft sky light behind the case, like the machine's backlit panel (a still gradient, not a blur) */
+.confirm-case__stage::before {
+    content: "";
+    position: absolute;
+    inset: -4% 0;
+    background: radial-gradient(closest-side, rgb(140 203 234 / 0.55), rgb(234 246 252 / 0.6) 55%, rgb(234 246 252 / 0));
+    pointer-events: none;
+}
+
+.confirm-case__figure {
+    position: relative;
+    display: grid;
+    justify-items: center;
+}
+
+/* The full height of the stage, less room for the badge that sits on the case's bottom edge */
+.confirm-case__case {
+    --case-w: min(82cqw, calc((100cqh - 1.25rem) * var(--ratio, 9 / 19)));
+    box-shadow: var(--shadow-lg);
+}
+
+/* The badge sits centered on the case's bottom edge; the case rests flat, so its box is where it looks */
+.confirm-case__badge {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    display: none;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+    transform: translate(-50%, 50%);
+}
+
+.confirm-case[data-state="paid"] .confirm-case__badge {
+    display: inline-flex;
+}
+
+/* Hidden until the server says which phone it is, then it fades in */
+.confirm-case__figure {
+    transition: opacity var(--dur-ui) ease;
+}
+
+.confirm-case[data-state="loading"] .confirm-case__figure {
+    opacity: 0;
+}
+
+/* No order to show, or the hold ended: the case steps back */
+.confirm-case[data-state="expired"] .confirm-case__figure,
+.confirm-case[data-state="unknown"] .confirm-case__figure {
+    opacity: 0.5;
+}
+
+.confirm-case__info p {
+    margin: 0;
+}
+
+.confirm-case__model {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.confirm-case__detail {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.confirm-case__detail:empty {
+    display: none;
+}
+
+/* Small four-point sparkles in the muted accents; they only show while the case swings in */
+.confirm-sparkle {
+    position: absolute;
+    z-index: 1;
+    width: 1rem;
+    aspect-ratio: 1;
+    background: var(--sky);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.confirm-sparkle:nth-child(1) { top: 10%; left: 22%; }
+.confirm-sparkle:nth-child(2) { top: 26%; right: 18%; width: 0.75rem; background: var(--lilac); }
+.confirm-sparkle:nth-child(3) { bottom: 24%; left: 16%; width: 0.7rem; background: var(--coral); }
+.confirm-sparkle:nth-child(4) { bottom: 10%; right: 24%; width: 0.85rem; background: var(--mint); }
+
+/* Computers: the panel keeps one set height and stays in view, the same as the order page */
+@media (min-width: 48rem) {
+    .confirm-case {
+        position: sticky;
+        top: calc(var(--header-h, 4rem) + var(--space-8));
+        height: var(--panel-h);
+        grid-template-rows: minmax(0, 1fr) auto;
+        padding: var(--space-8) var(--space-6);
+        overflow: hidden;
+    }
+
+    .confirm-case__stage {
+        height: auto;
+        align-self: stretch;
+        min-height: 0;
+    }
+
+    .confirm-case__stage::before {
+        inset: -4% -18%;
+    }
+
+    .confirm-case__model {
+        font-size: var(--text-xl);
+    }
+}
+
+@media (min-width: 64rem) {
+    .confirm-case {
+        padding: var(--space-8);
+    }
+}
+
+/* ---------- The one-time celebration when the payment is confirmed ---------- */
+
+/* The case swings in on its vertical axis, overshoots a little, and settles flat */
+.is-celebrating .confirm-case__figure {
+    animation: confirm-swing 1000ms var(--ease-out) both;
+}
+
+@keyframes confirm-swing {
+    0% { opacity: 0; transform: perspective(900px) translateY(18px) rotateY(-38deg) scale(0.94); }
+    60% { opacity: 1; transform: perspective(900px) translateY(0) rotateY(7deg) scale(1); }
+    100% { opacity: 1; transform: perspective(900px) rotateY(0deg); }
+}
+
+.is-celebrating .confirm-case__badge {
+    animation: confirm-pop 420ms var(--ease-out) 650ms both;
+}
+
+@keyframes confirm-pop {
+    0% { opacity: 0; transform: translate(-50%, 50%) scale(0.6); }
+    70% { opacity: 1; transform: translate(-50%, 50%) scale(1.08); }
+    100% { opacity: 1; transform: translate(-50%, 50%) scale(1); }
+}
+
+.is-celebrating .confirm-sparkle {
+    animation: confirm-sparkle 1200ms var(--ease-out) both;
+}
+
+.is-celebrating .confirm-sparkle:nth-child(1) { animation-delay: 500ms; }
+.is-celebrating .confirm-sparkle:nth-child(2) { animation-delay: 640ms; }
+.is-celebrating .confirm-sparkle:nth-child(3) { animation-delay: 780ms; }
+.is-celebrating .confirm-sparkle:nth-child(4) { animation-delay: 920ms; }
+
+@keyframes confirm-sparkle {
+    0% { opacity: 0; transform: scale(0) rotate(0deg); }
+    40% { opacity: 1; transform: scale(1) rotate(45deg); }
+    100% { opacity: 0; transform: scale(0.4) rotate(90deg); }
+}
+
+/* The details rise in a short, uneven wave after the heading */
+.is-celebrating #state-paid > * {
+    animation: confirm-rise 500ms var(--ease-out) both;
+}
+
+.is-celebrating #state-paid > :nth-child(2) { animation-delay: 80ms; }
+.is-celebrating #state-paid > :nth-child(3) { animation-delay: 160ms; }
+.is-celebrating #state-paid > :nth-child(4) { animation-delay: 220ms; }
+.is-celebrating #state-paid > :nth-child(n + 5) { animation-delay: 300ms; }
+
+@keyframes confirm-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Reduce Motion: nothing moves; things only fade in, and the sparkles stay hidden */
+@media (prefers-reduced-motion: reduce) {
+    .confirm-loader span {
+        width: 100%;
+        animation: confirm-fade 1.6s ease-in-out infinite alternate;
+    }
+
+    .is-celebrating .confirm-case__figure,
+    .is-celebrating #state-paid > * {
+        animation: confirm-appear 400ms ease both;
+    }
+
+    .is-celebrating .confirm-case__badge {
+        animation: confirm-appear 400ms ease 200ms both;
+    }
+
+    .is-celebrating .confirm-sparkle {
+        animation: none;
+    }
+}
+
+@keyframes confirm-fade {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+}
+
+@keyframes confirm-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

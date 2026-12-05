@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Order - Phone Case Lab Staff</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/console.css">
+    <script type="module" src="/console/js/orderPage.js"></script>
+</head>
+<body class="console-page">
+    <noscript><p class="noscript">The staff pages need JavaScript.</p></noscript>
+    <a class="skip-link" href="#main">Skip To Content</a>
+
+    <header class="site-header light console-header">
+        <a href="/console/" class="brand">
+            <img src="/images/logo.svg" alt="" width="36" height="36">
+            <span class="brand-text">Phone Case Lab<small>Staff Console</small></span>
+        </a>
+        <nav class="console-nav" aria-label="Staff pages">
+            <a href="/console/">Order Queue</a>
+            <a href="/console/inventory.html">Inventory</a>
+        </nav>
+        <div class="console-user">
+            <span id="who" class="console-user__name"></span>
+            <span id="role" class="badge" hidden></span>
+            <button type="button" id="sign-out" class="secondary">Sign Out</button>
+        </div>
+    </header>
+
+    <main id="main" class="console-main">
+        <a id="back-link" class="console-back" href="/console/">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back To The Queue
+        </a>
+        <ul id="order-errors" class="errors" role="alert" hidden></ul>
+
+        <div id="order-details" class="staff-order" hidden>
+            <div class="staff-order__head">
+                <h1 id="order-title" tabindex="-1"></h1>
+                <span id="order-status" class="badge"></span>
+                <p id="order-sub" class="note"></p>
+            </div>
+
+            <!-- Only the moves the State Model allows; the server checks every change (BR15) -->
+            <section class="next-step" aria-labelledby="actions-heading">
+                <h2 id="actions-heading">Next Step</h2>
+                <p id="order-message" class="next-step__message" role="status"></p>
+                <div id="actions" class="actions"></div>
+                <p id="no-actions" class="note" hidden>No changes are available. This order is finished, or its next step happens on its own.</p>
+            </section>
+
+            <!-- The design on the phone's own case drawing, so staff can check it matches the slot before printing -->
+            <aside class="staff-case" aria-labelledby="design-heading">
+                <h2 id="design-heading" class="visually-hidden">Design</h2>
+                <div class="staff-case__stage">
+                    <div class="case-mockup staff-case__case" id="staff-case" aria-hidden="true">
+                        <div class="case-mockup__art" id="staff-case-art"></div>
+                        <div class="case-mockup__camera"></div>
+                        <img class="case-mockup__frame" alt="">
+                    </div>
+                </div>
+                <div id="design-area" class="staff-case__info">
+                    <p id="design-info" class="note"></p>
+                    <a id="design-download" class="button secondary">Download Design</a>
+                    <p class="note">The design link works for 5 minutes. Reload the page for a new one.</p>
+                </div>
+                <p id="no-design" class="note" hidden>This order has no design.</p>
+            </aside>
+
+            <section class="staff-facts" aria-labelledby="customer-heading">
+                <h2 id="customer-heading">Customer And Order</h2>
+                <dl id="order-facts" class="fact-list card"></dl>
+            </section>
+
+            <section class="staff-history" aria-labelledby="history-heading">
+                <h2 id="history-heading">Status History</h2>
+                <ol id="history-list" class="timeline"></ol>
+            </section>
+        </div>
+
+        <!-- Every status change is confirmed first; failures need a note -->
+        <dialog id="status-dialog" aria-labelledby="status-dialog-title">
+            <form id="status-form" method="dialog" novalidate>
+                <h3 id="status-dialog-title"></h3>
+                <p id="status-dialog-text"></p>
+                <ul id="status-errors" class="errors" role="alert" hidden></ul>
+                <label>Note <span id="note-hint" class="note"></span>
+                    <textarea id="status-note" rows="3" maxlength="500"></textarea>
+                </label>
+                <div class="actions">
+                    <button type="button" id="status-cancel" class="secondary">Cancel</button>
+                    <button type="submit" id="status-confirm">Confirm</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+</body>
+</html>

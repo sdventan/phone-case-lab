@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 630">
+  <!-- Clear case overlay for the iPhone 16 Pro Max (Magnetic): the design shows through the back. Drawn by scripts/build-case-drawings.js; no brand logo -->
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#E6F2FA" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1F4F8"/>
+      <stop offset="1" stop-color="#8C97A6"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2F1ED"/>
+      <stop offset="1" stop-color="#EBEDED"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#2B3A52"/>
+      <stop offset="0.55" stop-color="#0B0F17"/>
+      <stop offset="1" stop-color="#05070B"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shine across the clear back -->
+  <rect x="8" y="8" width="284" height="614" rx="42.4" fill="url(#shine)"/>
+
+  <!-- Magnetic ring: the magnets sit inside the case, so the ring shows through the design -->
+  <circle cx="150" cy="296.1" r="96.6" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="12.4"/>
+  <circle cx="150" cy="296.1" r="102.8" fill="none" stroke="#0F2A44" stroke-opacity="0.16" stroke-width="1"/>
+  <circle cx="150" cy="296.1" r="90.4" fill="none" stroke="#0F2A44" stroke-opacity="0.16" stroke-width="1"/>
+  <rect x="143.8" y="412" width="12.4" height="34.8" rx="6.2" fill="#FFFFFF" fill-opacity="0.85" stroke="#0F2A44" stroke-opacity="0.16" stroke-width="1"/>
+  <!-- Clear rim with a fine outline inside and out -->
+  <rect x="4" y="4" width="292" height="622" rx="46.4" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <rect x="0.75" y="0.75" width="298.5" height="628.5" rx="49.7" fill="none" stroke="#0F2A44" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="8.5" y="8.5" width="283" height="613" rx="41.9" fill="none" stroke="#0F2A44" stroke-opacity="0.12"/>
+
+  <!-- Button covers on the rim -->
+  <rect x="0.5" y="170.1" width="3.5" height="69.3" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="296" y="119.7" width="3.5" height="28.4" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="296" y="163.8" width="3.5" height="47.3" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="296" y="226.8" width="3.5" height="47.3" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+
+  <!-- Camera: the case's raised lip, then the island and lenses -->
+  <rect x="12.4" y="12.4" width="164.6" height="164.6" rx="46.8" fill="#FFFFFF" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="17.4" y="17.4" width="154.6" height="154.6" rx="41.8" fill="url(#island)" stroke="#0F2A44" stroke-opacity="0.15" stroke-width="1"/>
+  <circle cx="59.1" cy="56.1" r="29" fill="url(#ring)"/>
+  <circle cx="59.1" cy="56.1" r="23.2" fill="#1A2230"/>
+  <circle cx="59.1" cy="56.1" r="18.8" fill="url(#glass)"/>
+  <circle cx="51.9" cy="48.8" r="4.3" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="59.1" cy="133.4" r="29" fill="url(#ring)"/>
+  <circle cx="59.1" cy="133.4" r="23.2" fill="#1A2230"/>
+  <circle cx="59.1" cy="133.4" r="18.8" fill="url(#glass)"/>
+  <circle cx="51.9" cy="126.1" r="4.3" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="130.3" cy="94.7" r="29" fill="url(#ring)"/>
+  <circle cx="130.3" cy="94.7" r="23.2" fill="#1A2230"/>
+  <circle cx="130.3" cy="94.7" r="18.8" fill="url(#glass)"/>
+  <circle cx="123" cy="87.5" r="4.3" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="133.4" cy="43.7" r="10.9" fill="#FFFFFF" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="133.4" cy="43.7" r="5.3" fill="#EDE3C2"/>
+  <circle cx="133.4" cy="145.7" r="8.9" fill="#1A2230"/>
+</svg>

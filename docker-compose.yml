@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16                          # Official Postgres image from Docker Hub
+    container_name: vclub_db                    # Name of the container
+    environment:                                # Settings read by Postgres on startup
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5432:5432"                             # Port that will host the database
+    volumes:
+      - pgdata:/var/lib/postgresql/data         # Ensures data persists even if the container is removed
+
+volumes:
+  pgdata:                                       # Named volume to persist database data

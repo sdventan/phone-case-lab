@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 649">
+  <!-- Clear case overlay for the Honor 200: the design shows through the back. Drawn by scripts/build-case-drawings.js; no brand logo -->
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#E6F2FA" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1F4F8"/>
+      <stop offset="1" stop-color="#8C97A6"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F9FB"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#2B3A52"/>
+      <stop offset="0.55" stop-color="#0B0F17"/>
+      <stop offset="1" stop-color="#05070B"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shine across the clear back -->
+  <rect x="8" y="8" width="284" height="633" rx="40.2" fill="url(#shine)"/>
+
+  <!-- Clear rim with a fine outline inside and out -->
+  <rect x="4" y="4" width="292" height="641" rx="44.2" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <rect x="0.75" y="0.75" width="298.5" height="647.5" rx="47.5" fill="none" stroke="#0F2A44" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="8.5" y="8.5" width="283" height="632" rx="39.7" fill="none" stroke="#0F2A44" stroke-opacity="0.12"/>
+
+  <!-- Button covers on the rim -->
+  <rect x="0.5" y="129.8" width="3.5" height="77.9" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="0.5" y="233.6" width="3.5" height="45.4" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+
+  <!-- Camera: the case's raised lip, then the island and lenses -->
+  <rect x="15.1" y="15.1" width="102.5" height="211.1" rx="51.2" fill="#FFFFFF" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="20.1" y="20.1" width="92.5" height="201.1" rx="46.2" fill="url(#island)" stroke="#0F2A44" stroke-opacity="0.15" stroke-width="1"/>
+  <circle cx="66.4" cy="66.4" r="32.2" fill="url(#ring)"/>
+  <circle cx="66.4" cy="66.4" r="25.7" fill="#1A2230"/>
+  <circle cx="66.4" cy="66.4" r="20.9" fill="url(#glass)"/>
+  <circle cx="58.3" cy="58.3" r="4.8" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="66.4" cy="158.8" r="26.1" fill="url(#ring)"/>
+  <circle cx="66.4" cy="158.8" r="20.9" fill="#1A2230"/>
+  <circle cx="66.4" cy="158.8" r="17" fill="url(#glass)"/>
+  <circle cx="59.8" cy="152.3" r="3.9" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="134.7" cy="56.3" r="10" fill="#FFFFFF" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="134.7" cy="56.3" r="4.8" fill="#EDE3C2"/>
+</svg>

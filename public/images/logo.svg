@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Phone Case Lab</title>
+  <!-- The Phone Case Lab mark: a phone outline that starts plain (ink) on the left and turns colorful on the right,
+       like a plain case becoming a designed one. Outline only, square overall. -->
+  <defs>
+    <linearGradient id="pcl-outline" x1="14" y1="0" x2="50" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0F2A44"/>
+      <stop offset="0.42" stop-color="#0F2A44"/>
+      <stop offset="0.56" stop-color="#F2705A"/>
+      <stop offset="0.68" stop-color="#F5B83D"/>
+      <stop offset="0.8" stop-color="#3FBF9A"/>
+      <stop offset="0.9" stop-color="#3B8FE0"/>
+      <stop offset="1" stop-color="#8B6BE8"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="2.5" width="36" height="59" rx="9.5" fill="none" stroke="url(#pcl-outline)" stroke-width="3.6"/>
+  <rect x="19.5" y="8" width="9.5" height="9.5" rx="3" fill="none" stroke="#0F2A44" stroke-width="2.6"/>
+</svg>

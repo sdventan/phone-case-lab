@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Order Queue - Phone Case Lab Staff</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/console.css">
+    <script type="module" src="/console/js/index.js"></script>
+</head>
+<body class="console-page">
+    <noscript><p class="noscript">The staff pages need JavaScript.</p></noscript>
+    <a class="skip-link" href="#main">Skip To Content</a>
+
+    <header class="site-header light console-header">
+        <a href="/console/" class="brand">
+            <img src="/images/logo.svg" alt="" width="36" height="36">
+            <span class="brand-text">Phone Case Lab<small>Staff Console</small></span>
+        </a>
+        <nav class="console-nav" aria-label="Staff pages">
+            <a href="/console/" aria-current="page">Order Queue</a>
+            <a href="/console/inventory.html">Inventory</a>
+        </nav>
+        <div class="console-user">
+            <span id="who" class="console-user__name"></span>
+            <span id="role" class="badge" hidden></span>
+            <button type="button" id="sign-out" class="secondary">Sign Out</button>
+        </div>
+    </header>
+
+    <main id="main" class="console-main">
+        <div class="console-head">
+            <div>
+                <h1>Order Queue</h1>
+                <p id="updated" class="note">Loading…</p>
+            </div>
+            <div class="console-head__tools">
+                <label class="console-select">Finished Orders
+                    <select id="status-filter">
+                        <option value="">Choose A Status</option>
+                    </select>
+                </label>
+                <button type="button" id="refresh" class="secondary">Refresh</button>
+            </div>
+        </div>
+
+        <ul id="queue-errors" class="errors" role="alert" hidden></ul>
+
+        <!-- Orders that need work, counted by what happens next; each tile filters the list -->
+        <div class="queue-tiles" id="queue-tiles" role="group" aria-label="Show orders"></div>
+
+        <div class="table-card" id="queue-card">
+            <table class="data-table queue-table">
+                <caption class="visually-hidden" id="queue-caption">Orders</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Case</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Get It</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" id="time-heading">Waiting</th>
+                    </tr>
+                </thead>
+                <tbody id="queue-body"></tbody>
+            </table>
+        </div>
+
+        <div class="console-empty" id="queue-empty" hidden>
+            <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 12.5 2.7 2.7L16.5 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p class="console-empty__title" id="queue-empty-title">All Caught Up</p>
+            <p class="note" id="queue-empty-text">New paid orders show up here on their own.</p>
+        </div>
+    </main>
+</body>
+</html>

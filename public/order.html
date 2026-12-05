@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Design Your Case - Phone Case Lab</title>
+    <meta name="theme-color" content="#FFFFFF">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css">
+    <link rel="stylesheet" href="/css/order.css">
+    <link rel="stylesheet" href="/css/legal.css">
+    <script src="/vendor/cropperjs/cropper.min.js"></script>
+    <script type="module" src="/js/order.js"></script>
+    <script type="module" src="/js/legal.js"></script>
+</head>
+
+<body class="order-page">
+    <noscript><p class="noscript">This page needs JavaScript to place an order. Please turn it on in your browser settings.</p></noscript>
+
+    <!-- Only the logo: no menu, so the order stays the focus -->
+    <header class="site-header light">
+        <a href="/" class="brand">
+            <img src="/images/logo.svg" alt="" width="36" height="36">
+            <span class="brand-text">Phone Case Lab<small>Your Case, Your Style</small></span>
+        </a>
+    </header>
+
+    <main class="order-main">
+        <!-- The page's main heading, for screen readers; each step shows its own heading -->
+        <h1 class="visually-hidden">Design Your Case</h1>
+        <div class="order-layout">
+            <!-- The four steps; the bar gets darker as the customer moves forward -->
+            <ol class="stepper order-stepper" id="order-stepper" aria-label="Order steps">
+                <li><span class="stepper__your">Your </span>Details</li>
+                <li><span class="stepper__your">Your </span>Phone</li>
+                <li><span class="stepper__your">Your </span>Design</li>
+                <li>Payment</li>
+            </ol>
+
+            <div class="order-steps">
+                <!-- Form 1: customer details (FR3, FR4, FR5) -->
+                <section id="step-info" class="order-step" hidden>
+                    <h2 tabindex="-1"><span class="visually-hidden">Step 1 of 4: </span>Your Details</h2>
+                    <ul id="info-errors" class="errors" role="alert" hidden></ul>
+
+                    <form id="info-form" novalidate>
+                        <label>Full Name
+                            <input name="customer_name" autocomplete="name" maxlength="100" required>
+                        </label>
+                        <label>Email
+                            <input name="customer_email" type="email" autocomplete="email" maxlength="254" required>
+                        </label>
+                        <label>Mobile Number
+                            <input name="customer_phone" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX" required>
+                        </label>
+
+                        <fieldset>
+                            <legend>How do you want to get your case?</legend>
+                            <div class="get-choices">
+                                <label class="choice get-choice">
+                                    <input type="radio" name="fulfillment_type" value="pickup" checked>
+                                    <span class="get-choice__icon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="8" y="5.5" width="8" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8.5" y="16" width="7" height="2.5" rx="1" fill="currentColor"/></svg></span>
+                                    <span class="get-choice__text"><strong>Pick Up At The Machine</strong><span>Ayala Malls Fairview Terraces</span></span>
+                                </label>
+                                <label class="choice get-choice">
+                                    <input type="radio" name="fulfillment_type" value="delivery">
+                                    <span class="get-choice__icon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="currentColor"/><circle cx="17.5" cy="17.5" r="1.8" fill="currentColor"/></svg></span>
+                                    <span class="get-choice__text"><strong>Deliver To My Address</strong><span>We send it by courier</span></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <div id="delivery-fields" class="delivery-fields" hidden>
+                            <label>Delivery Address
+                                <textarea name="delivery_address" rows="3" autocomplete="street-address"></textarea>
+                            </label>
+                        </div>
+
+                        <!-- What the customer agrees to before giving their details (Data Privacy Act, RA 10173); the links open the legal dialog -->
+                        <p class="consent-note">By continuing, you agree to <span class="consent-note__end">our <a href="/legal.html#terms">Terms Of Service</a> and <a href="/legal.html#privacy">Privacy Policy</a>.</span></p>
+
+                        <div class="step-actions">
+                            <button type="submit">Next: Choose Your Phone</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Form 2: phone model with stock (FR1, FR2, FR11) -->
+                <section id="step-model" class="order-step" hidden>
+                    <h2 tabindex="-1"><span class="visually-hidden">Step 2 of 4: </span>Choose Your Phone</h2>
+                    <ul id="model-errors" class="errors" role="alert" hidden></ul>
+
+                    <form id="model-form" novalidate>
+                        <!-- Search every phone at once, or pick a brand first -->
+                        <label class="phone-search">
+                            <span class="visually-hidden">Find your phone</span>
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                            <input type="search" id="phone-search" placeholder="Find Your Phone" autocomplete="off" enterkeyhint="search">
+                        </label>
+
+                        <!-- Brands: each tile opens that brand's phones -->
+                        <div id="brand-view" class="picker-view">
+                            <div id="brand-list" class="brand-grid"></div>
+                        </div>
+
+                        <!-- One brand's phones, or the search results -->
+                        <div id="phone-view" class="picker-view" hidden>
+                            <div class="picker-head">
+                                <button type="button" class="ghost picker-back" id="all-brands">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    All Brands
+                                </button>
+                                <h3 id="phone-view-title" tabindex="-1"></h3>
+                            </div>
+                            <fieldset>
+                                <legend class="visually-hidden" id="phone-view-legend">Phone models</legend>
+                                <div id="model-list" class="model-groups"></div>
+                            </fieldset>
+                            <!-- Nothing matched the search: its own card, so it never looks like the hold note -->
+                            <div id="no-matches" class="no-matches" hidden>
+                                <svg class="no-matches__icon" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><rect x="5" y="3" width="15" height="26" rx="3.5"/><path d="M10 6.5h5"/><circle cx="21" cy="19" r="5"/><path d="m24.6 22.6 3.9 3.9"/></svg>
+                                <h3>No Phones Found</h3>
+                                <p id="no-matches-text"></p>
+                                <button type="button" class="secondary" id="browse-brands">Browse All Brands</button>
+                            </div>
+                        </div>
+                        <!-- Normal or Magnetic: shown once a phone is chosen -->
+                        <fieldset id="case-type" class="case-type" hidden>
+                            <legend>Choose Your Case</legend>
+                            <div class="case-type__choices" id="case-type-list"></div>
+                        </fieldset>
+                        <p class="note hold-note"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>We hold one case for you for 15 minutes while you design and pay.</span></p>
+                        <div class="step-actions">
+                            <button type="button" id="back-to-info" class="secondary">Back</button>
+                            <button type="submit" id="hold-button">Hold My Case</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Form 3: design (FR6, BR4) -->
+                <section id="step-design" class="order-step" hidden>
+                    <h2 tabindex="-1"><span class="visually-hidden">Step 3 of 4: </span>Add Your Design</h2>
+                    <ul id="design-errors" class="errors" role="alert" hidden></ul>
+
+                    <!-- The real file box is hidden; the buttons below open it, so they work with a keyboard too -->
+                    <input type="file" id="design-file" class="visually-hidden" accept="image/png,image/jpeg" tabindex="-1" aria-hidden="true">
+
+                    <!-- Drop a photo here, or choose one -->
+                    <div class="dropzone" id="dropzone">
+                        <span class="dropzone__icon"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <p class="dropzone__title">Drop your photo here</p>
+                        <button type="button" class="secondary" id="choose-photo">Choose A Photo</button>
+                        <p class="note">PNG or JPEG up to 10 MB and at least HD (1280 × 720). Almost every phone photo works.</p>
+                    </div>
+
+                    <div id="crop-area" class="crop-area" hidden>
+                        <p class="note crop-hint">Drag and pinch to place your photo, then turn, flip or stretch it with the tools. The box is your phone's back, and any empty space prints white.</p>
+                        <div class="crop-layout">
+                            <div class="crop-frame">
+                                <img id="crop-image" alt="Your picture, ready to crop">
+                            </div>
+                            <!-- Editing tools: nothing here is ever locked -->
+                            <div class="crop-tools" role="group" aria-label="Edit your photo">
+                                <button type="button" class="tool" data-tool="zoom-out" aria-label="Zoom Out" title="Zoom Out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6"/></svg></button>
+                                <button type="button" class="tool" data-tool="zoom-in" aria-label="Zoom In" title="Zoom In"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6M10.5 7.5v6"/></svg></button>
+                                <button type="button" class="tool" data-tool="rotate-left" aria-label="Rotate Left" title="Rotate Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg></button>
+                                <button type="button" class="tool" data-tool="rotate-right" aria-label="Rotate Right" title="Rotate Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 20 13"/></svg></button>
+                                <button type="button" class="tool" data-tool="flip" aria-label="Flip" title="Flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M9 7 3 17h6zM15 7l6 10h-6z"/></svg></button>
+                                <button type="button" class="tool" data-tool="narrower" aria-label="Narrower" title="Narrower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6m0 0-3-3m3 3-3 3M21 12h-6m0 0 3-3m-3 3 3 3"/></svg></button>
+                                <button type="button" class="tool" data-tool="wider" aria-label="Wider" title="Wider"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12H3m0 0 3-3m-3 3 3 3M15 12h6m0 0-3-3m3 3-3 3"/></svg></button>
+                                <button type="button" class="tool" data-tool="shorter" aria-label="Shorter" title="Shorter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6m0 0-3-3m3 3 3-3M12 21v-6m0 0-3 3m3-3 3 3"/></svg></button>
+                                <button type="button" class="tool" data-tool="taller" aria-label="Taller" title="Taller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9V3m0 0L9 6m3-3 3 3M12 15v6m0 0-3-3m3 3 3-3"/></svg></button>
+                                <button type="button" class="tool" data-tool="reset" aria-label="Start Over" title="Start Over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg></button>
+                            </div>
+                            <!-- Phones: the live case under the cropper (computers see it in the Your Case panel) -->
+                            <!-- Any angle: drag the slider, or use the arrow keys for 1° at a time -->
+                            <div class="rotate-control">
+                                <label for="rotate-angle">Rotate</label>
+                                <input type="range" id="rotate-angle" min="-180" max="180" step="1" value="0" aria-valuetext="0 degrees">
+                                <output id="rotate-value" for="rotate-angle">0°</output>
+                            </div>
+                            <div class="crop-preview">
+                                <div class="case-mockup js-case-preview crop-preview__case" data-model="iphone-17" aria-hidden="true">
+                                    <div class="case-mockup__art"><div class="preview-design"></div></div>
+                                    <div class="case-mockup__camera"></div>
+                                    <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                                    <div class="preview-print"><span></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="step-actions">
+                            <button type="button" class="secondary" id="choose-another">Change Photo</button>
+                            <button type="button" id="finish-design">Use This Design</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Form 4: review and payment method (FR7, FR13) -->
+                <section id="step-pay" class="order-step" hidden>
+                    <h2 tabindex="-1"><span class="visually-hidden">Step 4 of 4: </span>Pay And Confirm</h2>
+                    <p class="pay-intro">Konti na lang! Check your order, then choose how to pay.</p>
+                    <ul id="pay-errors" class="errors" role="alert" hidden></ul>
+
+                    <div class="order-summary card">
+                        <div class="case-mockup js-case-preview order-summary__case" data-model="iphone-17" aria-hidden="true">
+                            <div class="case-mockup__art"><div class="preview-design"></div></div>
+                            <div class="case-mockup__camera"></div>
+                            <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                            <div class="preview-print"><span></span></div>
+                        </div>
+                        <dl class="order-summary__facts">
+                            <div><dt>Phone</dt><dd id="summary-model">—</dd></div>
+                            <div><dt>Getting It</dt><dd id="summary-get">—</dd></div>
+                            <div><dt>Total</dt><dd id="summary-total">—</dd></div>
+                            <div><dt>Payment</dt><dd id="pay-summary">—</dd></div>
+                        </dl>
+                    </div>
+
+                    <form id="pay-form" novalidate>
+                        <fieldset>
+                            <legend>How would you like to pay?</legend>
+                            <div id="method-list" class="pay-tiles"></div>
+                        </fieldset>
+                        <div class="step-actions">
+                            <button type="submit" id="pay-button" disabled>Pay</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- The server could not be reached; the order is kept so the customer can try again -->
+                <section id="step-offline" class="order-step state-card" hidden>
+                    <span class="state-card__icon"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M2.5 8.5a14 14 0 0 1 19 0M5.5 12a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg></span>
+                    <h2 tabindex="-1">We Can't Connect Right Now</h2>
+                    <p>Your order is still saved. Check your internet connection, then try again.</p>
+                    <button type="button" id="retry-connection">Try Again</button>
+                </section>
+
+                <!-- Shown when the countdown reaches zero -->
+                <section id="step-expired" class="order-step state-card" hidden>
+                    <span class="state-card__icon"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <h2 tabindex="-1">Your Hold Has Ended</h2>
+                    <p>The 15 minutes ran out, so the case we held for you was released. No payment was taken.</p>
+                    <button type="button" id="start-over">Start A New Order</button>
+                </section>
+
+                <!-- All 3 payment tries are used: no more payment pages can be opened for this order -->
+                <section id="step-tries" class="order-step state-card" hidden>
+                    <span class="state-card__icon"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m14.5 13.5 4 4m0-4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <h2 tabindex="-1">You've Used All&nbsp;3&nbsp;Payment&nbsp;Tries</h2>
+                    <p>If you finished paying on one of the payment pages, check your payment. If not, start a new order. Nothing was charged for the tries you didn't finish.</p>
+                    <ul id="tries-errors" class="errors" role="alert" hidden></ul>
+                    <div class="state-card__actions">
+                        <button type="button" id="tries-new-order">Start A New Order</button>
+                        <a class="button secondary" href="/payment">Check My Payment</a>
+                        <a class="button ghost" href="/">Back To Home</a>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Your Case: a sticky panel on computers, a compact bar on phones -->
+            <!-- The previews start as the iPhone 17 (BASE_DRAWING in casePreview.js) until a phone is chosen -->
+            <aside class="your-case" aria-label="Your case">
+                <div class="your-case__stage">
+                    <div class="case-mockup js-case-preview your-case__case" data-model="iphone-17" aria-hidden="true">
+                        <div class="case-mockup__art"><div class="preview-design"></div></div>
+                        <div class="case-mockup__camera"></div>
+                        <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                        <div class="preview-print"><span></span></div>
+                    </div>
+                </div>
+                <div class="your-case__info">
+                    <p class="your-case__model" id="your-case-model">Choose Your Phone</p>
+                    <p class="your-case__detail"><span id="your-case-price"></span><span id="your-case-type"></span><span id="your-case-get">Pick Up At The Machine</span></p>
+                </div>
+                <!-- Shown once the case is held; the server, not this timer, decides when the hold ends -->
+                <div id="hold-banner" class="your-case__hold" hidden>
+                    <p class="your-case__hold-text">Held for <strong id="hold-time">15:00</strong></p>
+                    <div class="hold-bar" id="hold-bar"><div class="hold-bar__fill" id="hold-fill"></div></div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Screen readers hear the time left only at 5 minutes and 1 minute, not every second -->
+        <p id="hold-announcer" class="visually-hidden" aria-live="polite"></p>
+
+        <!-- Asks the customer to confirm before the design becomes final (FR6) -->
+        <dialog id="confirm-design" class="confirm-design" aria-labelledby="confirm-title">
+            <div class="case-mockup js-case-preview confirm-design__case" data-model="iphone-17" aria-hidden="true">
+                <div class="case-mockup__art"><div class="preview-design"></div></div>
+                <div class="case-mockup__camera"></div>
+                <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                <div class="preview-print"><span></span></div>
+            </div>
+            <h3 id="confirm-title">Is This Design Final?</h3>
+            <p>Once saved, your design can't be changed for this order, even if a payment attempt fails.</p>
+            <p id="save-status" class="note" aria-live="polite"></p>
+            <div class="actions">
+                <button type="button" id="cancel-save" class="secondary">Go Back And Edit</button>
+                <button type="button" id="save-design">Yes, Save My Design</button>
+            </div>
+        </dialog>
+    </main>
+</body>
+
+</html>

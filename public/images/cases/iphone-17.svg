@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 628">
+  <!-- Clear case overlay for the iPhone 17: the design shows through the back. Drawn by scripts/build-case-drawings.js; no brand logo -->
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#E6F2FA" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1F4F8"/>
+      <stop offset="1" stop-color="#8C97A6"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F9FB"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#2B3A52"/>
+      <stop offset="0.55" stop-color="#0B0F17"/>
+      <stop offset="1" stop-color="#05070B"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shine across the clear back -->
+  <rect x="8" y="8" width="284" height="612" rx="44.3" fill="url(#shine)"/>
+
+  <!-- Clear rim with a fine outline inside and out -->
+  <rect x="4" y="4" width="292" height="620" rx="48.3" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <rect x="0.75" y="0.75" width="298.5" height="626.5" rx="51.6" fill="none" stroke="#0F2A44" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="8.5" y="8.5" width="283" height="611" rx="43.8" fill="none" stroke="#0F2A44" stroke-opacity="0.12"/>
+
+  <!-- Button covers on the rim -->
+  <rect x="0.5" y="169.6" width="3.5" height="69.1" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="296" y="119.3" width="3.5" height="28.3" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="296" y="163.3" width="3.5" height="47.1" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="296" y="226.1" width="3.5" height="47.1" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+
+  <!-- Camera: the case's raised lip, then the island and lenses -->
+  <rect x="18.1" y="18.1" width="72.9" height="171.5" rx="36.5" fill="#FFFFFF" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="23.1" y="23.1" width="62.9" height="161.5" rx="31.5" fill="url(#island)" stroke="#0F2A44" stroke-opacity="0.15" stroke-width="1"/>
+  <circle cx="54.5" cy="60.8" r="26.4" fill="url(#ring)"/>
+  <circle cx="54.5" cy="60.8" r="21.1" fill="#1A2230"/>
+  <circle cx="54.5" cy="60.8" r="17.2" fill="url(#glass)"/>
+  <circle cx="47.9" cy="54.2" r="4" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="54.5" cy="144.8" r="26.4" fill="url(#ring)"/>
+  <circle cx="54.5" cy="144.8" r="21.1" fill="#1A2230"/>
+  <circle cx="54.5" cy="144.8" r="17.2" fill="url(#glass)"/>
+  <circle cx="47.9" cy="138.1" r="4" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="117.5" cy="56.6" r="11.2" fill="#FFFFFF" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="117.5" cy="56.6" r="5.5" fill="#EDE3C2"/>
+  <circle cx="117.5" cy="81.8" r="2" fill="#0F2A44" fill-opacity="0.35"/>
+</svg>

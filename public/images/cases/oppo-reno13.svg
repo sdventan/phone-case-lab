@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 634">
+  <!-- Clear case overlay for the OPPO Reno13 5G: the design shows through the back. Drawn by scripts/build-case-drawings.js; no brand logo -->
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#E6F2FA" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1F4F8"/>
+      <stop offset="1" stop-color="#8C97A6"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F5F9FB"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#2B3A52"/>
+      <stop offset="0.55" stop-color="#0B0F17"/>
+      <stop offset="1" stop-color="#05070B"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Shine across the clear back -->
+  <rect x="8" y="8" width="284" height="618" rx="38.2" fill="url(#shine)"/>
+
+  <!-- Clear rim with a fine outline inside and out -->
+  <rect x="4" y="4" width="292" height="626" rx="42.2" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <rect x="0.75" y="0.75" width="298.5" height="632.5" rx="45.5" fill="none" stroke="#0F2A44" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="8.5" y="8.5" width="283" height="617" rx="37.7" fill="none" stroke="#0F2A44" stroke-opacity="0.12"/>
+
+  <!-- Button covers on the rim -->
+  <rect x="0.5" y="126.8" width="3.5" height="76.1" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="0.5" y="228.2" width="3.5" height="44.4" rx="1.75" fill="#FFFFFF" opacity="0.95"/>
+
+  <!-- Camera: the case's raised lip, then the island and lenses -->
+  <rect x="15.1" y="15.1" width="98.4" height="170.6" rx="41.1" fill="#FFFFFF" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="20.1" y="20.1" width="88.4" height="160.6" rx="36.1" fill="url(#island)" stroke="#0F2A44" stroke-opacity="0.15" stroke-width="1"/>
+  <circle cx="64.3" cy="58.2" r="24.1" fill="url(#ring)"/>
+  <circle cx="64.3" cy="58.2" r="19.3" fill="#1A2230"/>
+  <circle cx="64.3" cy="58.2" r="15.7" fill="url(#glass)"/>
+  <circle cx="58.2" cy="52.2" r="3.6" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="64.3" cy="140.6" r="24.1" fill="url(#ring)"/>
+  <circle cx="64.3" cy="140.6" r="19.3" fill="#1A2230"/>
+  <circle cx="64.3" cy="140.6" r="15.7" fill="url(#glass)"/>
+  <circle cx="58.2" cy="134.5" r="3.6" fill="#8FB3FF" opacity="0.55"/>
+  <circle cx="64.3" cy="100.4" r="8.4" fill="#FFFFFF" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="64.3" cy="100.4" r="3.9" fill="#EDE3C2"/>
+</svg>

@@ -1,0 +1,21 @@
+# Dependencies - rebuilt with npm install and is never commited
+node_modules/
+
+# Secrets - database password, API keys, etc. are never commited
+.env
+
+# MacOS - system files are never commited
+.DS_Store
+
+# npm error logs - log files are never commited
+*.log
+
+# Skills used for the UI/UX
+skills-lock.json
+
+# Build output - made by npm run build:site and build:lambda, never commited
+dist/
+.aws-sam/
+
+# Deploy settings - hold the account's IDs and hostnames, never commited (samconfig.example.toml is the template)
+samconfig.toml

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" class="landing-page">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Phone Case Lab - Custom Phone Cases At Ayala Malls Fairview Terraces</title>
+    <meta name="description" content="Design your own phone case online. Upload a photo, crop it to fit, and pick up your printed clear case at the Phone Case Lab machine in Ayala Malls Fairview Terraces, or get it delivered.">
+    <meta name="theme-color" content="#FFFFFF">
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/landing.css">
+    <link rel="stylesheet" href="/css/legal.css">
+    <script type="module" src="/js/legal.js"></script>
+    <script type="module" src="/js/motion.js"></script>
+    <script type="module" src="/js/landing.js"></script>
+</head>
+
+<body class="landing">
+    <a class="skip-link" href="#main">Skip To Content</a>
+
+    <header class="site-header light">
+        <a href="/" class="brand">
+            <img src="/images/logo.svg" alt="" width="36" height="36">
+            <span class="brand-text">Phone Case Lab<small>Your Case, Your Style</small></span>
+        </a>
+        <nav class="site-nav" aria-label="Page sections">
+            <a href="#how">How It Works</a>
+            <a href="#find-us">Location</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+        <a class="button header-cta" href="/order.html">Design<span class="header-cta__more"> Your Case</span></a>
+    </header>
+
+    <main id="main" class="landing-main">
+
+        <!-- 1. Hero with the case wheel -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="sparkles" aria-hidden="true">
+                <span style="--x: 6%; --y: 62%; --size: 10px; --d: 7s; --delay: 0s;"></span>
+                <span style="--x: 18%; --y: 18%; --size: 6px; --d: 6s; --delay: 1.2s; --tint: 246 217 139;"></span>
+                <span style="--x: 34%; --y: 40%; --size: 5px; --d: 7.5s; --delay: 3.4s;"></span>
+                <span style="--x: 64%; --y: 14%; --size: 11px; --d: 7.5s; --delay: 0.6s; --tint: 185 167 240;"></span>
+                <span style="--x: 80%; --y: 46%; --size: 7px; --d: 6.5s; --delay: 3.1s;"></span>
+                <span style="--x: 92%; --y: 22%; --size: 9px; --d: 8.5s; --delay: 1.8s; --tint: 246 217 139;"></span>
+                <span style="--x: 48%; --y: 70%; --size: 6px; --d: 9s; --delay: 2s; --tint: 158 217 195;"></span>
+                <span style="--x: 72%; --y: 78%; --size: 8px; --d: 8s; --delay: 4.2s;"></span>
+            </div>
+
+            <div class="hero__copy">
+                <!-- Two pieces that never split: one line when it fits, otherwise "Your Case," over "Your Style" -->
+                <h1 id="hero-title"><span class="hero__line">Your Case,</span> <span class="hero__line">Your Style</span></h1>
+                <p class="hero__lead">Upload, crop, and create your personalized clear phone case.</p>
+                <div class="hero__actions">
+                    <a class="button" href="/order.html">Design Your Case</a>
+                    <a class="button ghost" href="#how">See How It Works</a>
+                </div>
+                <p class="hero__place">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+                    Ayala Malls Fairview Terraces, UG Floor
+                </p>
+            </div>
+
+            <!-- The case wheel: cases sit on a big circle that turns to bring the next one to the front -->
+            <div class="wheel" id="wheel" role="region" aria-roledescription="carousel" aria-label="Sample case designs">
+                <div class="wheel__stage" id="wheel-stage">
+                    <ul class="wheel__ring">
+                        <li class="wheel__item" data-name="Starry Night on iPhone 17">
+                            <div class="case-mockup" data-model="iphone-17">
+                                <div class="case-mockup__art"><img src="/images/design-starry-night.jpg" alt="" width="600" height="1066"></div>
+                                <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                            </div>
+                        </li>
+                        <li class="wheel__item" data-name="Sleepy cat on Galaxy S24">
+                            <div class="case-mockup" data-model="galaxy-s24">
+                                <div class="case-mockup__art"><img src="/images/design-cat.jpg" alt="" width="600" height="1056"></div>
+                                <img class="case-mockup__frame" src="/images/cases/galaxy-s24.svg" alt="">
+                            </div>
+                        </li>
+                        <li class="wheel__item" data-name="Sky and clouds on Honor 200">
+                            <div class="case-mockup" data-model="honor-200">
+                                <div class="case-mockup__art"><img src="/images/design-ghibli.jpg" alt="" width="600" height="1066"></div>
+                                <img class="case-mockup__frame" src="/images/cases/honor-200.svg" alt="">
+                            </div>
+                        </li>
+                        <li class="wheel__item" data-name="Crosswalk photo on iPhone 17">
+                            <div class="case-mockup" data-model="iphone-17">
+                                <div class="case-mockup__art"><img src="/images/design-abbey-road.jpg" alt="" width="600" height="1066"></div>
+                                <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="">
+                            </div>
+                        </li>
+                        <li class="wheel__item" data-name="City at sunset on Galaxy S24">
+                            <div class="case-mockup" data-model="galaxy-s24">
+                                <div class="case-mockup__art"><img src="/images/design-spider.jpg" alt="" width="600" height="1066"></div>
+                                <img class="case-mockup__frame" src="/images/cases/galaxy-s24.svg" alt="">
+                            </div>
+                        </li>
+                        <li class="wheel__item" data-name="Couple in a field on Honor 200">
+                            <div class="case-mockup" data-model="honor-200">
+                                <div class="case-mockup__art"><img src="/images/design-couple.jpg" alt="" width="600" height="902"></div>
+                                <img class="case-mockup__frame" src="/images/cases/honor-200.svg" alt="">
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="wheel__controls">
+                    <button type="button" class="secondary wheel__btn" id="wheel-prev" aria-label="Previous design">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
+                    </button>
+                    <button type="button" class="secondary wheel__btn" id="wheel-pause" aria-label="Pause the designs">
+                        <svg class="icon-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+                        <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+                    </button>
+                    <button type="button" class="secondary wheel__btn" id="wheel-next" aria-label="Next design">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+                <!-- Screen readers hear the design only after an arrow press, not on every automatic turn -->
+                <p class="visually-hidden" id="wheel-status" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- 2. Build your case: a scene pinned to the screen; scrolling turns the 3D case and walks through the four steps.
+             Without JavaScript it is a simple list of the steps beside the finished case. -->
+        <section class="story" id="how" aria-labelledby="how-title">
+            <div class="story__scene">
+                <div class="story__text">
+                    <div class="story__head">
+                        <h2 id="how-title">Build Your Case</h2>
+                    </div>
+
+                    <ol class="story__steps">
+                        <li class="story__step is-active" data-step="1">
+                            <h3>Pick Your Phone</h3>
+                            <p>Many phone cases to choose from!</p>
+                        </li>
+                        <li class="story__step" data-step="2">
+                            <h3>Add Your Design</h3>
+                            <p>Pictures of your pet, your barkada, your favorite character or paintings, you choose!</p>
+                        </li>
+                        <li class="story__step" data-step="3">
+                            <h3>Crop To Fit</h3>
+                            <p>Drag and zoom until it's just right.</p>
+                        </li>
+                        <li class="story__step" data-step="4">
+                            <h3>We Print It</h3>
+                            <p>Pick it up at the machine or get it delivered.</p>
+                            <!-- PLACEHOLDER: confirm the timing for online orders with the owner -->
+                            <p class="story__ready">Ready Within 3 Days!</p>
+                        </li>
+                    </ol>
+
+                    <!-- Jump to a step; shown once landing.js runs -->
+                    <div class="story__rail" role="group" aria-label="Jump to a step">
+                        <button type="button" class="story__rail-btn"><span class="story__rail-track"><span class="story__rail-fill"></span></span>Pick</button>
+                        <button type="button" class="story__rail-btn"><span class="story__rail-track"><span class="story__rail-fill"></span></span>Design</button>
+                        <button type="button" class="story__rail-btn"><span class="story__rail-track"><span class="story__rail-fill"></span></span>Crop</button>
+                        <button type="button" class="story__rail-btn"><span class="story__rail-track"><span class="story__rail-fill"></span></span>Print</button>
+                    </div>
+                </div>
+
+                <!-- The 3D case: stacked outlines give it thickness; landing.js turns it as you scroll -->
+                <div class="story__visual" aria-hidden="true">
+                    <div class="story__glow"></div>
+                    <div class="case3d" data-model="iphone-17">
+                        <div class="case3d__body">
+                            <span class="case3d__ring" style="--i: 1"></span>
+                            <span class="case3d__ring" style="--i: 2"></span>
+                            <span class="case3d__ring" style="--i: 3"></span>
+                            <span class="case3d__ring" style="--i: 4"></span>
+                            <span class="case3d__ring" style="--i: 5"></span>
+                            <span class="case3d__ring" style="--i: 6"></span>
+                            <span class="case3d__ring" style="--i: 7"></span>
+                            <span class="case3d__ring" style="--i: 8"></span>
+                            <span class="case3d__ring" style="--i: 9"></span>
+                            <span class="case3d__ring" style="--i: 10"></span>
+                            <span class="case3d__ring" style="--i: 11"></span>
+                            <span class="case3d__ring" style="--i: 12"></span>
+                            <div class="case3d__face">
+                                <div class="case3d__back"></div>
+                                <div class="case3d__lift"></div>
+                                <div class="case3d__card"><img src="/images/design-starry-night.jpg" alt="" width="600" height="1066" loading="lazy" decoding="async"></div>
+                                <div class="case3d__crop"><span></span><span></span><span></span><span></span></div>
+                                <div class="case3d__print"><span></span></div>
+                                <img class="case3d__frame" data-for="iphone-17" src="/images/cases/iphone-17.svg" alt="" loading="lazy">
+                                <img class="case3d__frame" data-for="galaxy-s24" src="/images/cases/galaxy-s24.svg" alt="" loading="lazy">
+                                <img class="case3d__frame" data-for="honor-200" src="/images/cases/honor-200.svg" alt="" loading="lazy">
+                                <div class="case3d__sheen"><span></span></div>
+                            </div>
+                        </div>
+                        <!-- The floor under the case: landing.js slides it so it stays centered under the case as it turns -->
+                        <div class="case3d__floor">
+                            <div class="case3d__shadow"></div>
+                            <p class="case3d__badge"><span class="badge success">Ready Na!</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Pickup or delivery -->
+        <section class="getting" aria-labelledby="getting-title">
+            <div class="section-head reveal">
+                <h2 id="getting-title">Pick It Up Or Get It Delivered</h2>
+            </div>
+            <div class="getting__cards">
+                <article class="card getting__card reveal" style="--delay: 0ms;">
+                    <span class="getting__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="8" y="5.5" width="8" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8.5" y="16" width="7" height="2.5" rx="1" fill="currentColor"/></svg>
+                    </span>
+                    <h3>Pick Up At The Machine</h3>
+                    <p>Collect your case at the Phone Case Lab machine in Ayala Malls Fairview Terraces. Show your confirmation number, and it's yours. Please pick it up within 7 days.</p>
+                </article>
+                <article class="card getting__card reveal" style="--delay: 90ms;">
+                    <span class="getting__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="currentColor"/><circle cx="17.5" cy="17.5" r="1.8" fill="currentColor"/></svg>
+                    </span>
+                    <h3>Delivered To You</h3>
+                    <p>Prefer to stay home? Enter your address when you order and we'll send it to you by courier.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 4. Find us -->
+        <section class="find" id="find-us" aria-labelledby="find-title">
+            <div class="find__photo reveal">
+                <img src="/images/machine-800.jpg" srcset="/images/machine-800.jpg 600w, /images/machine-1200.jpg 900w" sizes="(min-width: 48rem) 22rem, 80vw" alt="The Phone Case Lab machine: a glowing blue panel with a touch screen and a display of printed cases" width="600" height="800" loading="lazy" decoding="async">
+            </div>
+            <div class="find__text reveal" style="--delay: 90ms;">
+                <h2 id="find-title">Phone Case Lab</h2>
+                <p class="find__place">Ayala Malls Fairview Terraces, UG Floor</p>
+                <!-- Open or closed right now, in Philippine time (landing.js fills this in) -->
+                <p class="find__status" id="open-status" hidden><span class="find__dot" aria-hidden="true"></span><span id="open-status-text"></span></p>
+                <dl class="find__hours">
+                    <div class="find__day" data-days="1,2,3,4,5">
+                        <dt>Monday To Friday</dt>
+                        <dd>11 AM – 9 PM</dd>
+                    </div>
+                    <div class="find__day" data-days="0,6">
+                        <dt>Saturday And Sunday</dt>
+                        <dd>10 AM – 10 PM</dd>
+                    </div>
+                </dl>
+                <!-- The map loads only when someone taps Show Map (landing.js), for speed and privacy -->
+                <div class="find__map" id="find-map">
+                    <div class="find__map-cover">
+                        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+                        <p><strong>Ayala Malls Fairview Terraces</strong><br>UG Floor, Quezon City</p>
+                        <button type="button" class="secondary" id="show-map">Show Map</button>
+                    </div>
+                </div>
+
+                <div class="find__actions">
+                    <a class="button" href="https://maps.app.goo.gl/jZR6woJi2PLksjhf8" target="_blank" rel="noopener">Get Directions</a>
+                    <a class="button secondary" href="/order.html">Design Your Case</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. FAQ: <details> opens and closes without JavaScript -->
+        <section class="faq" id="faq" aria-labelledby="faq-title">
+            <div class="section-head reveal">
+                <h2 id="faq-title">Good To Know</h2>
+            </div>
+            <div class="faq__list reveal">
+                <details>
+                    <summary>What pictures work best?</summary>
+                    <p>A clear photo or artwork at least 720 × 1280 pixels, as a PNG or JPEG up to 10 MB. Most phone photos are big enough. You'll crop it to fit the case before you pay.</p>
+                </details>
+                <details>
+                    <summary>Which phones do you have cases for?</summary>
+                    <p>We have a wide selection available! You'll see every model we have in stock when you order.</p>
+                </details>
+                <details>
+                    <summary>How do I pay?</summary>
+                    <p>Online, right after you design your case. Scan a QR Ph code with your banking app, or pay through online banking. We don't take credit or debit cards online.</p>
+                    <ul class="pay-logos" aria-label="Payment options">
+                        <li><img src="/images/pay/qrph.svg" alt="QR Ph" height="28"></li>
+                        <li><img src="/images/pay/bpi.svg" alt="BPI" height="28"></li>
+                        <li><img src="/images/pay/unionbank.svg" alt="UnionBank" height="28"></li>
+                    </ul>
+                </details>
+                <details>
+                    <summary>How long until my case is ready?</summary>
+                    <!-- PLACEHOLDER: confirm the timing for online orders with the owner -->
+                    <p>Online orders are ready within 3 days. Your confirmation email has your order details and confirmation number, so keep it handy for pickup or delivery.</p>
+                </details>
+                <details>
+                    <summary>Can I change my design after paying?</summary>
+                    <p>No. Once you pay, we print exactly the design you approved. That's why the page asks you to double-check and confirm your design before checkout.</p>
+                </details>
+                <details>
+                    <summary>How long do I have to pick it up?</summary>
+                    <p>7 days from when it's ready. Bring your confirmation number from the email.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- 6. Closing band -->
+        <section class="closing reveal" aria-labelledby="closing-title">
+            <!-- Decoration: a few light dots and four printed cases peeking up on both sides, one Magnetic on each side -->
+            <div class="sparkles" aria-hidden="true">
+                <span style="--x: 24%; --y: 16%; --size: 8px; --d: 7s; --delay: 0.4s;"></span>
+                <span style="--x: 72%; --y: 24%; --size: 7px; --d: 8s; --delay: 2.2s; --tint: 185 167 240;"></span>
+                <span style="--x: 33%; --y: 78%; --size: 6px; --d: 6.5s; --delay: 1.4s; --tint: 158 217 195;"></span>
+                <span style="--x: 64%; --y: 72%; --size: 9px; --d: 7.5s; --delay: 3.6s; --tint: 246 217 139;"></span>
+                <span style="--x: 50%; --y: 10%; --size: 5px; --d: 9s; --delay: 4.8s;"></span>
+            </div>
+            <div class="closing__cases" aria-hidden="true">
+                <div class="closing__case closing__case--outer-left" style="--case-tilt: -14deg;">
+                    <div class="case-mockup float" data-model="iphone-17" style="--float-dur: 7.5s; --float-delay: 0s; --tilt: 0deg;">
+                        <div class="case-mockup__art"><img src="/images/design-starry-night.jpg" alt="" width="600" height="1066" loading="lazy"></div>
+                        <img class="case-mockup__frame" src="/images/cases/iphone-17.svg" alt="" loading="lazy">
+                    </div>
+                </div>
+                <div class="closing__case closing__case--inner-left" style="--case-tilt: -5deg;">
+                    <div class="case-mockup float" data-model="galaxy-s24" style="--float-dur: 8.5s; --float-delay: -3s; --tilt: 0deg;">
+                        <div class="case-mockup__art"><img src="/images/design-cat.jpg" alt="" width="600" height="1056" loading="lazy"></div>
+                        <img class="case-mockup__frame" src="/images/cases/galaxy-s24-magnetic.svg" alt="" loading="lazy">
+                    </div>
+                </div>
+                <div class="closing__case closing__case--inner-right" style="--case-tilt: 5deg;">
+                    <div class="case-mockup float" data-model="honor-200" style="--float-dur: 7s; --float-delay: -1.5s; --tilt: 0deg;">
+                        <div class="case-mockup__art"><img src="/images/design-ghibli.jpg" alt="" width="600" height="1066" loading="lazy"></div>
+                        <img class="case-mockup__frame" src="/images/cases/honor-200.svg" alt="" loading="lazy">
+                    </div>
+                </div>
+                <div class="closing__case closing__case--outer-right" style="--case-tilt: 14deg;">
+                    <div class="case-mockup float" data-model="iphone-17" style="--float-dur: 9s; --float-delay: -4.5s; --tilt: 0deg;">
+                        <div class="case-mockup__art"><img src="/images/design-abbey-road.jpg" alt="" width="600" height="1066" loading="lazy"></div>
+                        <img class="case-mockup__frame" src="/images/cases/iphone-17-magnetic.svg" alt="" loading="lazy">
+                    </div>
+                </div>
+            </div>
+
+            <h2 id="closing-title">Tara, Design Na!</h2>
+            <p>Your photo, on a case made for your phone.</p>
+            <a class="button" href="/order.html">Design Your Case</a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <!-- One simple row: copyright on the left, where to find us in the middle (two lines), legal links on the right.
+             The side items sit level with the middle of the two lines. Phones stack them, centered. -->
+        <div class="site-footer__inner">
+            <p class="site-footer__copy">© <span id="year">2026</span> VCLUB VENDING MACHINE OPC</p>
+            <div class="site-footer__contact">
+                <p>Ayala Malls Fairview Terraces, UG Floor</p>
+                <p id="footer-support"></p>
+            </div>
+            <nav class="site-footer__legal" aria-label="Legal">
+                <a href="/legal.html#privacy">Privacy Policy</a>
+                <span aria-hidden="true">|</span>
+                <a href="/legal.html#terms">Terms Of Service</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+
+</html>
