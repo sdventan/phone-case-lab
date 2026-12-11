@@ -4,7 +4,7 @@ A full-stack ordering system for a custom phone case vending machine in the Phil
 
 Before this, a customer could only order by standing at the machine. This system lets them order from anywhere, while the business rules that keep stock and payments honest run on the server, not in the browser.
 
-**Node.js · Express · PostgreSQL · plain HTML, CSS and JavaScript · AWS (S3, SES, Cognito, Lambda, CloudFront)**. It has 18 API endpoints, 8 tables, 17 business rules enforced on the server, 26 functional requirements, and a catalog of 58 phones.
+**Node.js · Express · PostgreSQL · plain HTML, CSS and JavaScript · AWS (S3, SES, Cognito, Lambda, API Gateway, CloudFront)**. It has 18 API endpoints, 8 tables, 17 business rules enforced on the server, 26 functional requirements, and a catalog of 58 phones.
 
 ---
 
@@ -40,7 +40,8 @@ If the customer doesn't pay in time, the hold is released and the order is kept 
 - **Orders without customer accounts.** Each order gets a random 32-byte token that only the customer's browser has. The database stores just its SHA-256 hash, so a leaked database can't be used to open anyone's order.
 - **Design files never pass through the server.** The browser uploads straight to private S3 with a short-lived pre-signed URL. The server then checks the file's real type, its size (10 MB at most) and its resolution (HD at least) before accepting it.
 - **A staff console with real sign-in.** Staff sign in with Amazon Cognito's managed login and PKCE. The server checks the user's group (employee or admin) on every staff route. Status changes can only follow the [state diagram](docs/03-system-design/state-diagram.png), and each one records who made it.
-- **Serverless on AWS from one template.** One AWS SAM template sets up Lambda behind API Gateway, the pages in private S3 behind CloudFront, the scheduled jobs in EventBridge Scheduler, and the DNS. Secrets come from Parameter Store, staging sits behind a password gate, and `npm run deploy:staging` deploys everything.
+- **Serverless on AWS from one template.** One AWS SAM template sets up Lambda behind API Gateway, the scheduled jobs in EventBridge Scheduler, and the DNS. A `Hosting` setting chooses how the pages are served: from a private S3 bucket behind CloudFront, or by the same Lambda behind an API Gateway custom domain, which needs no CloudFront. Switching is one line and a redeploy, and the address, the gate cookie and the payment callback stay the same. Secrets come from Parameter Store, staging sits behind a password gate that works in both modes, and `npm run deploy:staging` deploys everything.
+- **Order Emails That Can't Be Abused.** The confirmation and expiry emails are HTML with a plain text copy, for pickup and delivery orders. Customers type their own name and address, so every value is escaped before it goes into the HTML, and it's tested with hostile input.
 - **No front-end framework.** The pages are plain HTML, CSS and JavaScript with their own design system ([style guide page](public/styleguide.html)). They were reviewed for keyboard and screen reader use, Reduce Motion, and screens down to 320 pixels wide.
 
 ## Tech Stack
@@ -54,7 +55,7 @@ If the customer doesn't pay in time, the hold is released and the order is kept 
 | Payments | PayCools hosted checkout (QR Ph and online banking), tested in its test environment |
 | Staff sign-in | Amazon Cognito (employee and admin groups) |
 | Email | Amazon SES |
-| Hosting | CloudFront, Route 53 and ACM, in one AWS SAM template |
+| Hosting | API Gateway or CloudFront (one setting), Route 53 and ACM, in one AWS SAM template |
 
 ## Run It Locally
 
@@ -84,7 +85,7 @@ That's enough to browse the site and start an order, up to the design upload. Up
 
 | Folder | What's in it |
 |---|---|
-| `src/` | The server: routes (`app.js`), orders and the stock hold, designs, payments, the PayCools client and callback, staff routes, email, and the scheduled jobs |
+| `src/` | The server: routes (`app.js`), orders and the stock hold, designs, payments, the PayCools client and callback, staff routes, email, the staging gate, and the scheduled jobs |
 | `public/` | The customer pages (landing, order, payment and confirmation, legal) and the staff console in `public/console/` |
 | `db/` | One SQL file per table, with its constraints, plus the phone catalog and test stock in `db/seed/` |
 | `docs/` | Requirements, business rules, architecture, data dictionary, exception paths and diagrams |
@@ -100,7 +101,9 @@ The project was designed before it was built:
 
 ## Status
 
-Every customer and staff feature is built. Payments are tested end to end in PayCools' test environment, including the signed callback and the sweep's recovery of lost callbacks. The AWS deployment is set up, with the domain, certificate, email domain, database and secrets ready, and is waiting on AWS's account verification for CloudFront.
+Every customer and staff feature is built, and the site is deployed to a staging stage on AWS at its own domain. A full order works there end to end: the design upload, a payment in PayCools' test environment with the signed callback, the confirmation page and email, and the order in the staff queue. The sweep's recovery of lost callbacks is tested too.
+
+It runs without CloudFront for now, because AWS hasn't finished verifying the account for it. The `Hosting` setting switches it back with one line. Before a public launch, the remaining work is a separate database for live, PayCools' production credentials, SES production access, and the final legal text.
 
 ## About
 
