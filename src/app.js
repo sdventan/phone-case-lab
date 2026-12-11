@@ -1,6 +1,8 @@
 // app.js: Has all the web routes that determine what URL runs what code
 import express from 'express';
 import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { gate } from './gate.js';
 import { listSupportedPhoneModels, getCaseProductStock } from './phoneModels.js';
 import { validateOrderInput, createOrderWithHold, getOrderForCustomer } from './orders.js';
 import { validateUploadRequest, createDesignUploadUrl, saveDesign } from './designs.js';
@@ -16,18 +18,36 @@ import { listInventory, validateAdjustment, adjustInventory } from './inventory.
 
 export const app = express();
 
+// The staging password gate and noindex header (does nothing unless GATE_SECRET or NOINDEX is set, which only happens on AWS without CloudFront)
+app.use(gate);
+
 // Parse JSON request bodies
 app.use(express.json());
 
-// Serve the customer pages from public/ on the same address as the API, so the browser needs no CORS
-app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), { extensions: ['html'] }));
+if (process.env.SITE_ROOT) {
+    // On AWS without CloudFront (Hosting=apigateway in template.yaml), the site built by npm run build:site is bundled next to this
+    // code, and it already holds the Cropper.js and font folders. Pages are checked again each time; other files are kept for 5 minutes
+    const siteFolder = resolve(process.env.LAMBDA_TASK_ROOT ?? '.', process.env.SITE_ROOT);
 
-// Cropper.js (installed with npm) is served from node_modules, so the page does not depend on an outside website
-app.use('/vendor/cropperjs', express.static(fileURLToPath(new URL('../node_modules/cropperjs/dist', import.meta.url))));
+    app.use(express.static(siteFolder, {
+        extensions: ['html'],
+        setHeaders: (res, path) => {
+            if (!path.endsWith('.html')) {
+                res.setHeader('Cache-Control', 'public, max-age=300');
+            }
+        }
+    }));
+} else {
+    // Serve the customer pages from public/ on the same address as the API, so the browser needs no CORS
+    app.use(express.static(fileURLToPath(new URL('../public', import.meta.url)), { extensions: ['html'] }));
 
-// The two fonts (installed with npm) are served from our own server, so no font request goes to Google
-app.use('/vendor/fonts/outfit', express.static(fileURLToPath(new URL('../node_modules/@fontsource-variable/outfit/files', import.meta.url))));
-app.use('/vendor/fonts/dm-sans', express.static(fileURLToPath(new URL('../node_modules/@fontsource-variable/dm-sans/files', import.meta.url))));
+    // Cropper.js (installed with npm) is served from node_modules, so the page does not depend on an outside website
+    app.use('/vendor/cropperjs', express.static(fileURLToPath(new URL('../node_modules/cropperjs/dist', import.meta.url))));
+
+    // The two fonts (installed with npm) are served from our own server, so no font request goes to Google
+    app.use('/vendor/fonts/outfit', express.static(fileURLToPath(new URL('../node_modules/@fontsource-variable/outfit/files', import.meta.url))));
+    app.use('/vendor/fonts/dm-sans', express.static(fileURLToPath(new URL('../node_modules/@fontsource-variable/dm-sans/files', import.meta.url))));
+}
 
 // Checks the order key and token and returns the customer's order
 // IF a check fails, THEN it sends the error response and returns null

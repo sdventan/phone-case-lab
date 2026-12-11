@@ -7,8 +7,9 @@ await loadSecrets();
 const { app } = await import('./app.js');
 const jobs = await import('./jobs.js');
 
-// Every API request, from API Gateway (CloudFront sends the site's API paths there)
-export const api = serverless(app);
+// Every request from API Gateway: only the API paths when CloudFront is in front, or the pages too when it is not
+// (Hosting in template.yaml). Images and fonts must travel as base64, or they arrive broken
+export const api = serverless(app, { binary: ['image/*', 'font/*', 'application/octet-stream'] });
 
 // The scheduled jobs, run by EventBridge Scheduler
 export const expireHolds = () => jobs.runSweep();

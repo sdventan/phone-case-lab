@@ -13,9 +13,11 @@ resolve_s3 = true
 confirm_changeset = true
 parameter_overrides = [
     "Stage=staging",
+    "Hosting=cloudfront",       # apigateway skips CloudFront: the Lambda serves the pages too. Change it and deploy again to switch
     "DomainName=staging.phonecaselab.net",
     "HostedZoneId=",            # blank if the phonecaselab.net hosted zone is in another AWS account (add the DNS record by hand)
-    "CertificateArn=",          # ACM (us-east-1) > the phonecaselab.net certificate > ARN
+    "CertificateArn=",          # Hosting=cloudfront only: ACM (us-east-1) > the phonecaselab.net certificate > ARN
+    "RegionalCertificateArn=",  # Hosting=apigateway only: blank makes the stack request one in us-east-2 (needs HostedZoneId)
     "GateSecret=",              # any long random text, for example from: openssl rand -hex 16
     "DbHost=",                  # Neon staging branch, pooled host (contains -pooler)
     "DbName=",
@@ -39,10 +41,12 @@ resolve_s3 = true
 confirm_changeset = true
 parameter_overrides = [
     "Stage=live",
+    "Hosting=cloudfront",
     "DomainName=phonecaselab.net",
-    "AlternateDomainName=www.phonecaselab.net",
+    "AlternateDomainName=www.phonecaselab.net",   # CloudFront only: Hosting=apigateway serves just DomainName
     "HostedZoneId=",
     "CertificateArn=",
+    "RegionalCertificateArn=",
     "GateSecret=",              # blank: the live site is open to everyone
     "DbHost=",                  # Neon default (live) branch, pooled host
     "DbName=",

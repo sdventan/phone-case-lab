@@ -1,7 +1,14 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
+
+# The two ARN settings are blank when their mode isn't used (the Rules below require the one that is), so lint's ARN-pattern warning doesn't apply
+Metadata:
+  cfn-lint:
+    config:
+      ignore_checks: [W1030]
 Description: >
-  Phone Case Lab: the site on S3 and CloudFront, the API and scheduled jobs on Lambda.
+  Phone Case Lab: the API and scheduled jobs on Lambda, and the site on S3 and CloudFront (Hosting=cloudfront)
+  or served by the same Lambda behind an API Gateway custom domain (Hosting=apigateway).
   One copy per stage (staging, live). Deploy with npm run deploy:staging (see README).
 
 # ---------- Settings for each stage (samconfig.toml holds the values; nothing secret goes here) ----------
@@ -10,6 +17,14 @@ Parameters:
     Type: String
     AllowedValues: [staging, live]
     Description: staging is hidden behind the gate; live is the public site
+  Hosting:
+    Type: String
+    Default: cloudfront
+    AllowedValues: [cloudfront, apigateway]
+    Description: >
+      cloudfront puts the pages on S3 behind CloudFront (the account must be verified for CloudFront).
+      apigateway skips CloudFront: the Lambda function serves the pages too, at the same address (no AlternateDomainName in this mode).
+      Changing it later and deploying again switches the stage over, with the same address and the same gate cookie
   DomainName:
     Type: String
     Description: The site's address, for example staging.phonecaselab.net or phonecaselab.net
@@ -26,7 +41,14 @@ Parameters:
       DistributionDomain output
   CertificateArn:
     Type: String
-    Description: The ACM certificate for phonecaselab.net and *.phonecaselab.net (must be in us-east-1)
+    Default: ''
+    Description: Hosting=cloudfront only. The ACM certificate for phonecaselab.net and *.phonecaselab.net (must be in us-east-1)
+  RegionalCertificateArn:
+    Type: String
+    Default: ''
+    Description: >
+      Hosting=apigateway only. An ACM certificate for the site's address in this stack's own region (us-east-2).
+      Leave blank to have the stack request one and validate it through HostedZoneId's DNS zone
   GateSecret:
     Type: String
     Default: ''
@@ -73,12 +95,33 @@ Parameters:
     Default: rate(15 minutes)
     Description: How often failed confirmation emails are retried
 
+# A stage with no certificate of its own and no DNS zone to prove the address would wait forever for its certificate
+Rules:
+  ApiGatewayNeedsZoneOrCertificate:
+    RuleCondition: !Equals [!Ref Hosting, apigateway]
+    Assertions:
+      - Assert: !Or
+          - !Not [!Equals [!Ref HostedZoneId, '']]
+          - !Not [!Equals [!Ref RegionalCertificateArn, '']]
+        AssertDescription: With Hosting=apigateway, set HostedZoneId (the stack requests and validates the certificate) or RegionalCertificateArn
+  CloudFrontNeedsCertificate:
+    RuleCondition: !Equals [!Ref Hosting, cloudfront]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CertificateArn, '']]
+        AssertDescription: With Hosting=cloudfront, set CertificateArn (the us-east-1 certificate)
+
 Conditions:
-  GateOn: !Not [!Equals [!Ref GateSecret, '']]
   HasAlternateDomain: !Not [!Equals [!Ref AlternateDomainName, '']]
   HasZone: !Not [!Equals [!Ref HostedZoneId, '']]
   HasZoneAndAlternate: !And [!Condition HasZone, !Condition HasAlternateDomain]
   IsStaging: !Equals [!Ref Stage, staging]
+  UseCloudFront: !Equals [!Ref Hosting, cloudfront]
+  UseApiGateway: !Equals [!Ref Hosting, apigateway]
+  CloudFrontStaging: !And [!Condition UseCloudFront, !Condition IsStaging]
+  CloudFrontAlternateRecord: !And [!Condition UseCloudFront, !Condition HasZoneAndAlternate]
+  MakeRegionalCertificate: !And
+    - !Condition UseApiGateway
+    - !Equals [!Ref RegionalCertificateArn, '']
 
 # ---------- Lambda: every function runs the same bundle (npm run build:lambda makes dist/lambda) ----------
 Globals:
@@ -110,6 +153,11 @@ Globals:
         SES_FROM_EMAIL: !Ref SesFromEmail
         SUPPORT_EMAIL: !Ref SupportEmail
         SUPPORT_PHONE: !Ref SupportPhone
+        # Hosting=apigateway only: the Lambda serves the pages (SITE_ROOT is the site folder inside the bundle) and runs the staging
+        # gate itself (gate.js). With CloudFront these stay blank and the CloudFront Functions do the gate
+        SITE_ROOT: !If [UseApiGateway, site, '']
+        GATE_SECRET: !If [UseApiGateway, !Ref GateSecret, '']
+        NOINDEX: !If [UseApiGateway, !If [IsStaging, 'true', 'false'], 'false']
 
 Resources:
   # Everything the functions may do: read their own secrets, use the designs bucket, and send email
@@ -121,7 +169,11 @@ Resources:
         Statement:
           - Effect: Allow
             Action: [ssm:GetParametersByPath]
-            Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/phone-case-lab/${Stage}
+            # secrets.js asks for the path with a trailing slash (/phone-case-lab/staging/), and IAM compares that exactly,
+            # so the slash form must be allowed. The first line also covers a path asked for without the slash
+            Resource:
+              - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/phone-case-lab/${Stage}
+              - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/phone-case-lab/${Stage}/*
           - Effect: Allow
             Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
             Resource: !Sub arn:${AWS::Partition}:s3:::${DesignsBucket}/*
@@ -129,7 +181,7 @@ Resources:
             Action: [ses:SendEmail]
             Resource: '*'
 
-  # The API: every request CloudFront sends to the API paths
+  # The API: the API paths (sent by CloudFront), or every request when Hosting=apigateway
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -141,6 +193,8 @@ Resources:
           Properties:
             ApiId: !Ref HttpApi
 
+  # The plain execute-api address stays on, because CloudFront reaches the API through it. With Hosting=apigateway the gate runs
+  # inside the Lambda code, so that address needs the gate cookie too
   HttpApi:
     Type: AWS::Serverless::HttpApi
 
@@ -181,6 +235,7 @@ Resources:
   # ---------- The site files (npm run build:site makes dist/site; aws s3 sync uploads it) ----------
   SiteBucket:
     Type: AWS::S3::Bucket
+    Condition: UseCloudFront
     Properties:
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
@@ -191,6 +246,7 @@ Resources:
   # Only this site's CloudFront distribution may read the bucket
   SiteBucketPolicy:
     Type: AWS::S3::BucketPolicy
+    Condition: UseCloudFront
     Properties:
       Bucket: !Ref SiteBucket
       PolicyDocument:
@@ -206,6 +262,7 @@ Resources:
 
   SiteOriginAccess:
     Type: AWS::CloudFront::OriginAccessControl
+    Condition: UseCloudFront
     Properties:
       OriginAccessControlConfig:
         Name: !Sub phone-case-lab-${Stage}-site
@@ -217,6 +274,7 @@ Resources:
   # Pages: the gate, then clean URLs like Express's extensions: ['html'] (/payment -> /payment.html, /console/ -> /console/index.html)
   PageFunction:
     Type: AWS::CloudFront::Function
+    Condition: UseCloudFront
     Properties:
       Name: !Sub phone-case-lab-${Stage}-pages
       AutoPublish: true
@@ -265,6 +323,7 @@ Resources:
   # API paths: only the gate (PayCools' callback path skips this function, so it can always reach us)
   ApiGateFunction:
     Type: AWS::CloudFront::Function
+    Condition: UseCloudFront
     Properties:
       Name: !Sub phone-case-lab-${Stage}-api-gate
       AutoPublish: true
@@ -290,6 +349,7 @@ Resources:
   # the staff sign-in token on to the API when a cache policy includes it (that needs a max TTL above 0)
   ApiCachePolicy:
     Type: AWS::CloudFront::CachePolicy
+    Condition: UseCloudFront
     Properties:
       CachePolicyConfig:
         Name: !Sub phone-case-lab-${Stage}-api
@@ -310,7 +370,7 @@ Resources:
   # Staging only: tells search engines not to list the site
   NoIndexHeaders:
     Type: AWS::CloudFront::ResponseHeadersPolicy
-    Condition: IsStaging
+    Condition: CloudFrontStaging
     Properties:
       ResponseHeadersPolicyConfig:
         Name: !Sub phone-case-lab-${Stage}-noindex
@@ -323,6 +383,7 @@ Resources:
   # ---------- CloudFront: one address for the pages (S3) and the API (API Gateway) ----------
   Distribution:
     Type: AWS::CloudFront::Distribution
+    Condition: UseCloudFront
     Properties:
       DistributionConfig:
         Enabled: true
@@ -436,7 +497,40 @@ Resources:
               - EventType: viewer-request
                 FunctionARN: !GetAtt ApiGateFunction.FunctionMetadata.FunctionARN
 
-  # ---------- DNS: the address points at CloudFront (only when the hosted zone is in this account) ----------
+  # ---------- Hosting=apigateway: the site's own address on API Gateway, with a certificate from this region ----------
+  # With no RegionalCertificateArn, the stack requests the certificate and validates it by adding the DNS records itself
+  RegionalCertificate:
+    Type: AWS::CertificateManager::Certificate
+    Condition: MakeRegionalCertificate
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Ref DomainName
+          HostedZoneId: !Ref HostedZoneId
+
+  ApiDomain:
+    Type: AWS::ApiGatewayV2::DomainName
+    Condition: UseApiGateway
+    Properties:
+      DomainName: !Ref DomainName
+      DomainNameConfigurations:
+        - EndpointType: REGIONAL
+          SecurityPolicy: TLS_1_2
+          CertificateArn: !If [MakeRegionalCertificate, !Ref RegionalCertificate, !Ref RegionalCertificateArn]
+
+  # Sends everything on the address to the API's default stage
+  ApiMapping:
+    Type: AWS::ApiGatewayV2::ApiMapping
+    Condition: UseApiGateway
+    DependsOn: HttpApiApiGatewayDefaultStage
+    Properties:
+      DomainName: !Ref ApiDomain
+      ApiId: !Ref HttpApi
+      Stage: $default
+
+  # ---------- DNS: the address points at CloudFront, or at the API Gateway domain (only when the hosted zone is in this account) ----------
+  # One record for both modes, so switching Hosting changes its target in place
   SiteRecord:
     Type: AWS::Route53::RecordSet
     Condition: HasZone
@@ -445,12 +539,13 @@ Resources:
       Name: !Ref DomainName
       Type: A
       AliasTarget:
-        DNSName: !GetAtt Distribution.DomainName
-        HostedZoneId: Z2FDTNDATAQYW2        # CloudFront's fixed hosted zone ID
+        DNSName: !If [UseApiGateway, !GetAtt ApiDomain.RegionalDomainName, !GetAtt Distribution.DomainName]
+        HostedZoneId: !If [UseApiGateway, !GetAtt ApiDomain.RegionalHostedZoneId, Z2FDTNDATAQYW2]   # Z2FDTNDATAQYW2 is CloudFront's fixed hosted zone ID
 
+  # CloudFront only: the second address (www on live)
   AlternateRecord:
     Type: AWS::Route53::RecordSet
-    Condition: HasZoneAndAlternate
+    Condition: CloudFrontAlternateRecord
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Ref AlternateDomainName
@@ -463,11 +558,18 @@ Outputs:
   SiteUrl:
     Value: !Sub https://${DomainName}
   SiteBucketName:
-    Description: Upload the site here (npm run deploy:staging does this)
+    Condition: UseCloudFront
+    Description: Hosting=cloudfront only. Upload the site here (npm run deploy:staging does this)
     Value: !Ref SiteBucket
   DistributionId:
-    Description: Used to clear CloudFront's cache after an upload
+    Condition: UseCloudFront
+    Description: Hosting=cloudfront only. Used to clear CloudFront's cache after an upload
     Value: !Ref Distribution
   DistributionDomain:
-    Description: When HostedZoneId is blank, point the site's A record (an alias) at this CloudFront address
+    Condition: UseCloudFront
+    Description: Hosting=cloudfront only. When HostedZoneId is blank, point the site's A record (an alias) at this CloudFront address
     Value: !GetAtt Distribution.DomainName
+  ApiDomainTarget:
+    Condition: UseApiGateway
+    Description: Hosting=apigateway only. When HostedZoneId is blank, point the site's A record (an alias) at this address
+    Value: !GetAtt ApiDomain.RegionalDomainName

@@ -1,4 +1,5 @@
 // email.js: Sends the order confirmation and order expired emails with Amazon SES (FR10, FR17, FR18, BR16, NFR4, E14)
+// Each email is HTML (a small table of the order's details) with a plain text copy for mail apps that do not show HTML
 import 'dotenv/config';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { pool } from './db.js';
@@ -10,64 +11,179 @@ const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL;
 const SUPPORT_PHONE = process.env.SUPPORT_PHONE;
 
 // Where pickup orders are collected (the phone case vending machine)
-const PICKUP_LOCATION = '📍Ayala Malls Fairview Terraces, UG Floor';
+const PICKUP_LOCATION = 'Upper Ground Floor, Ayala Malls Fairview Terraces';
 
 // The retry waits a few minutes after payment so it does not race the first send
 const RETRY_AFTER_MINUTES = 5;
 const RETRY_BATCH_SIZE = 50;
 
-// Support contact shown in the email (FR18)
+// The email's look. It sets no text or background colors of its own, so mail apps in light or dark mode show it in theirs.
+// The gray label color and the hairlines are chosen to read on both
+const FONT = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+const LABEL_COLOR = '#767676';
+const LINE = '1px solid rgba(128, 128, 128, 0.35)';
+
+// Makes text safe to place inside HTML, because customers type their own name and address
+function esc(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+}
+
+// Keeps the last 4 words of each line together (with no-break spaces), so a wrapped line never ends with a lonely word. HTML only
+function keepEnd(text) {
+    return String(text ?? '').split('\n').map((line) => {
+        const words = line.split(' ');
+
+        if (words.length <= 4) {
+            return line;
+        }
+
+        return `${words.slice(0, -4).join(' ')} ${words.slice(-4).join('\u00a0')}`;
+    }).join('\n');
+}
+
+// Support contact shown in the email (FR18): plain text, and HTML with a mail link
 function supportContact() {
     return SUPPORT_PHONE ? `${SUPPORT_EMAIL} or ${SUPPORT_PHONE}` : SUPPORT_EMAIL;
 }
 
-// Sends one plain text email through SES
-async function sendTextEmail(to, subject, text) {
+// The HTML version follows a sentence that ends in "at". The phone, when there is one, stays whole at the end of the line
+function supportContactHtml() {
+    const link = `<a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>`;
+
+    return SUPPORT_PHONE ? `${link} or\u00a0${esc(SUPPORT_PHONE).replaceAll(' ', '\u00a0')}` : link;
+}
+
+// One paragraph of the HTML email; the text must already be escaped
+function paragraph(html) {
+    return `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${html}</p>`;
+}
+
+// The order details table: rows of [label, escaped value, bold?]
+function detailsTable(rows) {
+    const body = rows.map(([label, value, bold]) => `
+            <tr>
+                <td style="padding:12px 16px 12px 0;border-top:${LINE};color:${LABEL_COLOR};width:40%;vertical-align:top;">${esc(label)}</td>
+                <td style="padding:12px 0;border-top:${LINE};vertical-align:top;${bold ? 'font-weight:700;' : ''}">${value}</td>
+            </tr>`).join('');
+
+    return `
+        <p style="margin:0 0 4px;font-size:18px;font-weight:700;">Order Details</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 20px;font-size:16px;line-height:1.5;">${body}
+            <tr><td colspan="2" style="border-top:${LINE};font-size:0;line-height:0;">&nbsp;</td></tr>
+        </table>`;
+}
+
+// Wraps the email's content in a full HTML page that works in Gmail, Apple Mail, and Outlook
+function emailPage(subject, content) {
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>${esc(subject)}</title>
+</head>
+<body style="margin:0;padding:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+        <td align="center" style="padding:24px 16px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:${FONT};">
+                <tr><td>${content}</td></tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>`;
+}
+
+// Sends one email through SES, as HTML with a plain text copy
+async function sendEmail(to, email) {
     await ses.send(new SendEmailCommand({
         FromEmailAddress: FROM_EMAIL,
         Destination: { ToAddresses: [to] },
         ReplyToAddresses: [SUPPORT_EMAIL],
         Content: {
             Simple: {
-                Subject: { Data: subject, Charset: 'UTF-8' },
-                Body: { Text: { Data: text, Charset: 'UTF-8' } }
+                Subject: { Data: email.subject, Charset: 'UTF-8' },
+                Body: {
+                    Html: { Data: email.html, Charset: 'UTF-8' },
+                    Text: { Data: email.text, Charset: 'UTF-8' }
+                }
             }
         }
     }));
 }
 
-// The case as customers see it, for example "Custom Magnetic Case - Galaxy S24"
-function caseName(order) {
-    const type = order.case_type === 'magnetic' ? 'Magnetic' : 'Normal';
-    return `Custom ${type} Case - ${order.model_name}`;
+// The customer's first name for the greeting, for example "Jan" from "Jan Stephen Ventanilla"
+function firstName(order) {
+    return order.customer_name.trim().split(/\s+/)[0];
 }
 
-// Builds the subject and plain text body of the confirmation email
-function buildConfirmationEmail(order) {
-    const fulfillment = order.fulfillment_type === 'delivery'
-        ? `Delivery to ${order.delivery_address}`
-        : `Pickup at ${PICKUP_LOCATION}`;
+// The case as customers see it, for example "Custom Magnetic Case For Galaxy S24"
+function caseName(order) {
+    const type = order.case_type === 'magnetic' ? 'Magnetic' : 'Normal';
+    return `Custom ${type} Case For ${order.model_name}`;
+}
+
+// Builds the subject, HTML body, and plain text body of the confirmation email
+export function buildConfirmationEmail(order) {
+    const isDelivery = order.fulfillment_type === 'delivery';
+    const name = firstName(order);
+    const total = `₱${Number(order.price_at_order).toFixed(2)}`;
+    const subject = `Phone Case Lab | Order Confirmation #${order.order_id}`;
+
+    // The details table's rows: [label, value]. Pickup shows the machine's location; delivery shows the courier and the address
+    const rows = [
+        ['Order ID', order.order_id],
+        ['Confirmation Number', order.confirmation_number],
+        ['Item', caseName(order)],
+        ['Total Paid', total],
+        ...(isDelivery
+            ? [['Delivery Method', 'By Courier'], ['Delivery Address', order.delivery_address]]
+            : [['Pickup Location', PICKUP_LOCATION]])
+    ];
+
+    const intro = `Thank you for choosing Phone Case Lab. We’ve received your payment, and your custom ${order.model_name} case is now in our print queue.`;
+    const keep = `Please keep this email and show your confirmation number when you ${isDelivery ? 'receive' : 'pick up'} your case.`;
+    const help = 'If you have any questions about your order, we’re happy to help at';
 
     const text = [
-        `Hi ${order.customer_name}!`,
+        `Hi ${name},`,
         '',
-        'Thank you for your order. Your payment was received, and your custom phone case is now in our print queue!',
+        intro,
         '',
-        `Order ID: ${order.order_id}`,
-        `Confirmation Number: ${order.confirmation_number}`,
-        `Item: ${caseName(order)}`,
-        `Total Paid: PHP ${Number(order.price_at_order).toFixed(2)}`,
-        `Fulfillment: ${fulfillment}`,
+        'Order Details',
+        ...rows.map(([label, value]) => `${label}: ${value}`),
         '',
-        'Please keep your confirmation number. You will need it when you pick up or receive your case.',
+        `${keep} ${help} ${supportContact()}.`,
         '',
-        `Questions? Contact us at ${supportContact()}.`,
-        '',
-        'Best,',
-        'Phone Case Lab'
+        'Best regards,',
+        'The Phone Case Lab Team'
     ].join('\n');
 
-    return { subject: `Your Phone Case Lab Order ${order.order_id} Is Confirmed`, text };
+    // Delivery addresses can have line breaks, so they are kept; everything is escaped first
+    const htmlRows = rows.map(([label, value]) => [
+        label,
+        esc(keepEnd(value)).replace(/\r?\n/g, '<br>'),
+        label === 'Confirmation Number'
+    ]);
+
+    const html = emailPage(subject, [
+        paragraph(`Hi ${esc(name)},`),
+        paragraph(esc(keepEnd(intro))),
+        detailsTable(htmlRows),
+        paragraph(`${esc(keepEnd(`${keep} ${help}`))} ${supportContactHtml()}.`),
+        `<p style="margin:0;font-size:16px;line-height:1.6;">Best regards,<br>The Phone Case Lab Team</p>`
+    ].join(''));
+
+    return { subject, text, html };
 }
 
 // Sends the confirmation email for one paid order and records when it was sent
@@ -93,7 +209,7 @@ export async function sendConfirmationEmail(orderKey) {
 
         const email = buildConfirmationEmail(order);
 
-        await sendTextEmail(order.customer_email, email.subject, email.text);
+        await sendEmail(order.customer_email, email);
 
         // Record the send so the retry job skips this order
         await pool.query('UPDATE customer_order SET confirmation_email_sent_at = NOW() WHERE order_key = $1', [orderKey]);
@@ -135,24 +251,35 @@ const EXPIRY_REASONS = {
     payment_attempts_used_up: 'all 3 payment attempts were used without a successful payment'
 };
 
-// Builds the subject and plain text body of the order expired email
-function buildExpiryEmail(order) {
-    const text = [
-        `Hi ${order.customer_name}!`,
-        '',
+// Builds the subject, HTML body, and plain text body of the order expired email
+export function buildExpiryEmail(order) {
+    const name = firstName(order);
+    const subject = 'Phone Case Lab | Order Expired';
+    const lines = [
         `Your order for a ${caseName(order)} has expired because ${EXPIRY_REASONS[order.expiry_reason]}.`,
-        '',
         'No payment was taken for this order, and the case we were holding for you has been released.',
+        'You are welcome to place a new order anytime.'
+    ];
+    const help = 'If you have any questions, we’re happy to help at';
+
+    const text = [
+        `Hi ${name},`,
         '',
-        'You are welcome to place a new order anytime.',
+        ...lines.flatMap((line) => [line, '']),
+        `${help} ${supportContact()}.`,
         '',
-        `Questions? Contact us at ${supportContact()}.`,
-        '',
-        'Best,',
-        'Phone Case Lab'
+        'Best regards,',
+        'The Phone Case Lab Team'
     ].join('\n');
 
-    return { subject: 'Your Phone Case Lab Order Has Expired', text };
+    const html = emailPage(subject, [
+        paragraph(`Hi ${esc(name)},`),
+        ...lines.map((line) => paragraph(esc(keepEnd(line)))),
+        paragraph(`${esc(keepEnd(help))} ${supportContactHtml()}.`),
+        `<p style="margin:0;font-size:16px;line-height:1.6;">Best regards,<br>The Phone Case Lab Team</p>`
+    ].join(''));
+
+    return { subject, text, html };
 }
 
 // Tells the customer their order expired and the held case was released (BR16, FR10)
@@ -174,7 +301,7 @@ export async function sendExpiryEmail(orderKey) {
         }
 
         const email = buildExpiryEmail(order);
-        await sendTextEmail(order.customer_email, email.subject, email.text);
+        await sendEmail(order.customer_email, email);
 
         console.log(`Expiry email sent for order ${orderKey}`);
         return 'sent';
